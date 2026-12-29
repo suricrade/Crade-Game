@@ -25,7 +25,7 @@ export async function recadrer(fichier, { rond = false, format = 1, largeur, max
   ecran.classList.remove('part'); ecran.hidden = false;
   const autres = [...document.querySelectorAll('.ecran')].filter((s) => s !== ecran);
   autres.forEach((s) => { s.inert = true; });
-  history.pushState({ recadrage: true }, ''); // le retour du téléphone ferme seulement cet écran
+  history.pushState({ ...history.state, recadrage: true }, ''); // le retour du téléphone ferme seulement cet écran
   let parRetour = false;
 
   const borner = (v, a, b) => Math.min(b, Math.max(a, v));

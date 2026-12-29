@@ -1,10 +1,11 @@
 // Réseau d'abord (toujours la dernière version), copie locale si pas de connexion.
-const CACHE = 'suricrade-2';
+const CACHE = 'suricrade-3';
 const FICHIERS = ['./', 'css/style.css', 'manifest.webmanifest',
-  ...['app', 'reglages', 'stockage', 'recadrage'].map((n) => `js/${n}.js`),
+  ...['app', 'reglages', 'stockage', 'recadrage', 'dom', 'nav', 'cartes', 'partie', 'moteur', 'bots', 'questions', 'personnages'].map((n) => `js/${n}.js`),
   ...['titre', 'gras', 'texte-500', 'texte-700'].map((n) => `fonts/${n}.woff2`),
-  ...['de.webp', 'suricate.webp', 'rouge.jpg', 'grain.webp', 'bord.webp', 'anneau.webp', 'anneau-fin.webp', 'trait-1.webp', 'trait-2.webp', 'trait-3.webp', 'trait-4.webp', 'icone-180.png', 'icone-192.png'].map((n) => `img/${n}`)];
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS))); });
+  ...['de.webp', 'suricate.webp', 'rouge.jpg', 'grain.webp', 'bord.webp', 'anneau.webp', 'anneau-fin.webp', 'trait-1.webp', 'trait-2.webp', 'trait-3.webp', 'trait-4.webp', 'carte.webp', 'sol.webp', 'icone-180.png', 'icone-192.png'].map((n) => `img/${n}`)];
+const PERSOS = 'napoleon cleopatre einstein curie mozart beethoven raspoutine louis14 antoinette jeanne vangogh vinci hugo shakespeare cesar henri8 tesla lincoln freud darwin moliere voltaire casanova bernhardt sand tubman galilee newton barbenoire matahari gengis victoria catherine2 dumas neron colomb'.split(' ');
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(async (c) => { await c.addAll(FICHIERS); await Promise.allSettled(PERSOS.map((n) => c.add(`img/perso/${n}.webp`))); })); });
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('suricrade-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => clients.claim())));
 self.addEventListener('fetch', (e) => {

@@ -1,5 +1,8 @@
 import { REGLAGES } from './reglages.js';
-import { lireProfil, ecrireProfil } from './stockage.js';
+import { lireProfil, ecrireProfil, ouvrirCollection } from './stockage.js';
+import * as nav from './nav.js';
+import { ecranCollection, ecranFiche, ecranCarte } from './cartes.js';
+import { ecranJeu, ecranEquipe, ecranTechniques, ecranArene } from './partie.js';
 import { recadrer, fermerRecadrage } from './recadrage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -7,36 +10,34 @@ const P = REGLAGES.profil;
 let photo = null, courant = 'ouverture';
 
 /* ---------- Écrans ---------- */
-const CHANTIER = {
-  jeu: ['Jeu de cartes', 'Bientôt : crée une partie et invite tes potes avec un code.'],
-  collection: ['Ma collection', 'Bientôt : crée tes cartes et retrouve-les ici.'],
-};
+// Écrans construits à la demande : chacun remplit sa section, ou renvoie le nom d'un autre écran.
+const RENDUS = { jeu: ecranJeu, collection: ecranCollection, fiche: ecranFiche, carte: ecranCarte, equipe: ecranEquipe, techniques: ecranTechniques, arene: ecranArene };
+for (const nom of Object.keys(RENDUS)) { const e = document.createElement('section'); e.className = 'ecran'; e.id = nom; e.hidden = true; $('appli').insertBefore(e, $('recadrage')); }
+
 function montrer(nom) {
   if (nom === courant) return;
-  const id = CHANTIER[nom] ? 'chantier' : nom, ancien = $(CHANTIER[courant] ? 'chantier' : courant), nouveau = $(id);
-  if (CHANTIER[nom]) { $('chantier-titre').textContent = CHANTIER[nom][0]; $('chantier-texte').textContent = CHANTIER[nom][1]; }
+  const ancien = $(courant), nouveau = $(nom);
   if (nom === 'menu') remplirMenu();
   if (nom === 'profil') remplirProfil();
+  if (RENDUS[nom]) {
+    nouveau.replaceChildren();
+    const ailleurs = RENDUS[nom](nouveau, history.state ?? {});
+    if (typeof ailleurs === 'string') return nav.remplacer(ailleurs);
+  }
   document.activeElement?.blur();
   nouveau.hidden = false; nouveau.scrollTop = 0;
-  if (ancien !== nouveau) { // le nouveau apparaît par-dessus l'ancien
-    ancien.classList.remove('actif'); nouveau.classList.add('actif');
-    setTimeout(() => { if (!ancien.classList.contains('actif')) ancien.hidden = true; }, 300);
-  }
+  ancien.classList.remove('actif'); nouveau.classList.add('actif'); // le nouveau apparaît par-dessus l'ancien
+  setTimeout(() => { if (!ancien.classList.contains('actif')) { ancien.hidden = true; if (RENDUS[ancien.id]) ancien.replaceChildren(); } }, 300);
   courant = nom;
+  if (ancien !== $('ouverture')) { nouveau.inert = true; setTimeout(() => { nouveau.inert = false; }, REGLAGES.antiDoubleTapMs); }
 }
 function naviguer() {
-  const voulu = location.hash.slice(1);
+  const voulu = nav.nomVoulu();
   if (!lireProfil()) return montrer('profil');
-  montrer(voulu === 'profil' || CHANTIER[voulu] ? voulu : 'menu');
+  montrer(voulu === 'profil' || RENDUS[voulu] ? voulu : 'menu');
 }
-/** Le menu est la racine : y revenir recule dans l'historique au lieu de l'empiler. */
-function aller(nom) {
-  if (nom !== 'menu') { history.pushState({ depuisMenu: true }, '', '#' + nom); return naviguer(); }
-  if (history.state?.depuisMenu) return history.back();
-  history.replaceState(null, '', '#menu'); naviguer();
-}
-document.querySelectorAll('[data-vers]').forEach((b) => b.addEventListener('click', () => aller(b.dataset.vers)));
+nav.brancher(naviguer);
+document.querySelectorAll('[data-vers]').forEach((b) => b.addEventListener('click', () => (b.dataset.vers === 'menu' ? nav.retour() : nav.aller(b.dataset.vers))));
 
 /* ---------- Menu ---------- */
 function mettrePhoto(img, src) { img.hidden = !src; if (src) img.src = src; else img.removeAttribute('src'); }
@@ -89,13 +90,13 @@ $('profil-form').addEventListener('submit', (ev) => {
   if (!ecrireProfil({ ...lireProfil(), pseudo, photo })) {
     $('profil-message').textContent = 'Ton téléphone refuse la sauvegarde. Quitte la navigation privée.'; return;
   }
-  aller('menu');
+  nav.aller('menu');
 });
 
 /* ---------- Démarrage ---------- */
 const debut = Date.now();
-const pret = Promise.all([document.fonts.load('20px Titre'), document.fonts.load('20px Gras')]).catch(() => {});
-const passer = () => { if (courant === 'ouverture') { addEventListener('popstate', () => { if (!fermerRecadrage()) naviguer(); }); naviguer(); } };
+const pret = Promise.all([document.fonts.load('20px Titre'), document.fonts.load('20px Gras'), ouvrirCollection()]).catch(() => {});
+const passer = () => { if (courant === 'ouverture') { addEventListener('popstate', () => { if (!fermerRecadrage()) nav.surRetour(); }); naviguer(); } };
 $('ouverture').addEventListener('click', passer);
 Promise.race([pret, new Promise((r) => setTimeout(r, 3000))])
   .then(() => setTimeout(passer, Math.max(0, REGLAGES.ouvertureMs - (Date.now() - debut))));

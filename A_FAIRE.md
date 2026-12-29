@@ -12,13 +12,19 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 - [x] Agent critique et corrections
 - [ ] Validation sur l'iPhone
 
+## Mode solo (demandé après l'étape 1)
+- [x] 3 bots, personnages historiques, images du domaine public, anecdotes « Le savais-tu ? »
+- [x] Bots : votent, utilisent et apprennent des techniques ; ils ne volent pas
+- [ ] À décider : durée (environ 75 votes avec 5 cartes), palmarès gagné contre les bots compté ou non
+- [ ] À proposer : supprimer ou modifier une carte de la collection
+
 ## Étape 2 : cartes et collection
-- [ ] Photo depuis la galerie, recadrage au format carte
-- [ ] Nom ; genre (homme, femme, bigenre, agenre, extraterrestre, chose + choix il/elle/ils/elles) ; accords
-- [ ] 20 points : intelligence, force physique, résistance, pouvoir surnaturel [PROVISOIRE]
-- [ ] Carte neuve : 0 technique, cadre Normal, palmarès vide
-- [ ] Collection : liste, fiche détaillée (techniques, cadre, palmarès)
-- [ ] Dessiner les 4 cadres : Pourri, Normal, Banger, Masterclass
+- [x] Photo depuis la galerie, recadrage au format carte
+- [x] Nom ; genre (homme, femme, bigenre, agenre, extraterrestre, chose + choix il/elle/ils/elles) ; accords
+- [x] 20 points : intelligence, force physique, résistance, pouvoir surnaturel [PROVISOIRE]
+- [x] Carte neuve : 0 technique, cadre Normal, palmarès vide
+- [x] Collection : liste, fiche détaillée (techniques, cadre, palmarès)
+- [ ] Dessiner les 4 cadres (Normal fait) : Pourri, Normal, Banger, Masterclass
 
 ## Étape 3 : en ligne
 - [ ] Projet Firebase gratuit, guidé clic par clic
@@ -31,20 +37,20 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 - [ ] Test avec 2 téléphones
 
 ## Étape 4 : arène
-- [ ] Arène très soignée ; tour par tour, choix des 2 cartes [PROVISOIRE]
-- [ ] Vote en direct, 3 vies, 5 manches maximum, KO, dernier joueur en jeu
-- [ ] Propriétaires sans vote, égalité = stat puis hasard [PROVISOIRE]
+- [x] Arène très soignée ; tour par tour, choix des 2 cartes [PROVISOIRE]
+- [x] Vote en direct, 3 vies, 5 manches maximum, KO, dernier joueur en jeu
+- [x] Propriétaires sans vote, égalité = stat puis hasard [PROVISOIRE]
 - [ ] Partie à deux (proposition A ci-dessous)
-- [ ] Éliminés : continuent de voter
-- [ ] Fichier de 100 questions liées à une stat, sans répétition (12 fournies)
-- [ ] Emplacement prévu pour une future animation par question (aucune animation maintenant)
+- [x] Éliminés : continuent de voter
+- [x] Fichier de 100 questions liées à une stat, sans répétition (100 écrites)
+- [x] Emplacement prévu pour une future animation par question (aucune animation maintenant)
 
 ## Étape 5 : techniques, alliances, vol
-- [ ] 1 attaque + 1 défense par joueur et par partie, couleur libre, « inventée par »
-- [ ] Apprentissage après victoire, 4 maximum, remplacement [PROVISOIRE]
-- [ ] Puissance : 3 niveaux ; effets de vote [PROVISOIRE]
+- [x] 1 attaque + 1 défense par joueur et par partie, couleur libre, « inventée par »
+- [x] Apprentissage après victoire, 4 maximum, remplacement [PROVISOIRE]
+- [x] Puissance : 3 niveaux ; effets de vote [PROVISOIRE]
 - [ ] Alliances avant le vote [PROVISOIRE]
-- [ ] Vol définitif, 1 par partie, sur une carte mise KO [PROVISOIRE]
+- [x] Vol définitif, 1 par partie, sur une carte mise KO [PROVISOIRE]
 
 ## Étape 6 : palmarès, cadres, titres, dialogues
 - [ ] Montée et descente des cadres, effets au vote [PROVISOIRE]

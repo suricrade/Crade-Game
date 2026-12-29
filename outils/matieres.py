@@ -60,3 +60,14 @@ for nom,ri,ro in (('anneau',.815,.955),('anneau-fin',.945,.985)):
     a=ss(-.012*k,.012*k,r-(ri+v))*ss(-.012*k,.012*k,(ro+v+poil*.012*k)-r)
     a*=ss(-.3,.3,poil+3-np.clip((th-.62)/.38,0,1)**1.6*3.4)
     save(a,nom)
+# --- contour irrégulier des cartes (5:7)
+W,H=500,700; y,x=np.mgrid[0:H,0:W].astype(float)
+def cote(n,k): return G1(R.normal(size=n),n*.05,mode='wrap')*(n*.05)**.5*k+G1(R.normal(size=n),3)*k*1.3+R.normal(size=n)*k*.25
+a=ss(-1.2,1.2,x-(7+cote(H,1.7))[:,None])*ss(-1.2,1.2,(W-8+cote(H,1.7))[:,None]-x)*ss(-1.2,1.2,y-(7+cote(W,1.7))[None])*ss(-1.2,1.2,(H-8+cote(W,1.7))[None]-y)
+save(a,'carte')
+# --- sol de l'arène : grande ellipse peinte en tournant
+W,H=1100,420; y,x=np.mgrid[0:H,0:W].astype(float); X=(x-W/2)/(W/2); Y=(y-H/2)/(H/2); r=np.hypot(X,Y); th=((np.arctan2(Y,X)+np.pi*.8)%(2*np.pi))/(2*np.pi)
+b=norm(G(R.normal(size=(240,1400)),(1.2,110))); poil=map_coordinates(b,[np.clip(r,0,1.1)/1.1*239,th*1399],order=1)
+bord=.9+.02*np.sin(th*13)+.012*np.sin(th*31)+poil*.022
+a=ss(-.01,.01,bord-r)*ss(-.3,.3,poil+2.9-np.clip((r-.55)/.4,0,1)**2*1.9-np.clip((th-.75)/.25,0,1)*1.2)
+save(a,'sol')
