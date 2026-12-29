@@ -1,0 +1,62 @@
+# Crade game : à faire
+
+Réglages provisoires : `js/reglages.js`. Matières peintes : `outils/matieres.py`.
+Avant chaque présentation : passage de l'agent critique, puis corrections. Puis validation sur l'iPhone.
+
+## Étape 1 : DA, ouverture, pseudo et photo, menu
+- [x] Rouge, noir, blanc, grain, coups de pinceau
+- [x] Écran d'ouverture avec le logo
+- [x] Pseudo + photo, recadrage au doigt, compression
+- [x] Menu : jeu de cartes, 2 « Bientôt », ma collection, profil
+- [x] Icône, plein écran, vertical (actifs une fois l'appli hébergée)
+- [x] Agent critique et corrections
+- [ ] Validation sur l'iPhone
+
+## Étape 2 : cartes et collection
+- [ ] Photo depuis la galerie, recadrage au format carte
+- [ ] Nom ; genre (homme, femme, bigenre, agenre, extraterrestre, chose + choix il/elle/ils/elles) ; accords
+- [ ] 20 points : intelligence, force physique, résistance, pouvoir surnaturel [PROVISOIRE]
+- [ ] Carte neuve : 0 technique, cadre Normal, palmarès vide
+- [ ] Collection : liste, fiche détaillée (techniques, cadre, palmarès)
+- [ ] Dessiner les 4 cadres : Pourri, Normal, Banger, Masterclass
+
+## Étape 3 : en ligne
+- [ ] Projet Firebase gratuit, guidé clic par clic
+- [ ] Hébergement et lien d'installation (iPhone et Android)
+- [ ] Compte simple ou code de récupération ; collection sauvegardée en ligne
+- [ ] Partie privée avec code, salon d'attente, joueurs en direct
+- [ ] Règles de sécurité : membres de la partie seulement
+- [ ] Reconnexion sans perdre la partie
+- [ ] Choix des 5 cartes (nouvelles ou anciennes)
+- [ ] Test avec 2 téléphones
+
+## Étape 4 : arène
+- [ ] Arène très soignée ; tour par tour, choix des 2 cartes [PROVISOIRE]
+- [ ] Vote en direct, 3 vies, 5 manches maximum, KO, dernier joueur en jeu
+- [ ] Propriétaires sans vote, égalité = stat puis hasard [PROVISOIRE]
+- [ ] Partie à deux (proposition A ci-dessous)
+- [ ] Éliminés : continuent de voter
+- [ ] Fichier de 100 questions liées à une stat, sans répétition (12 fournies)
+- [ ] Emplacement prévu pour une future animation par question (aucune animation maintenant)
+
+## Étape 5 : techniques, alliances, vol
+- [ ] 1 attaque + 1 défense par joueur et par partie, couleur libre, « inventée par »
+- [ ] Apprentissage après victoire, 4 maximum, remplacement [PROVISOIRE]
+- [ ] Puissance : 3 niveaux ; effets de vote [PROVISOIRE]
+- [ ] Alliances avant le vote [PROVISOIRE]
+- [ ] Vol définitif, 1 par partie, sur une carte mise KO [PROVISOIRE]
+
+## Étape 6 : palmarès, cadres, titres, dialogues
+- [ ] Montée et descente des cadres, effets au vote [PROVISOIRE]
+- [ ] 5 titres accordés au genre, avantages (proposition B)
+- [ ] Dialogues pré-écrits : gros palmarès, revanche, petit nouveau contre légende
+
+## Propositions à valider
+**A. Partie à deux.** Les deux joueurs votent en secret. D'accord : la carte choisie gagne la manche. Pas d'accord : tirage au sort pondéré par la stat liée à la question (stats 8 contre 4 = 2 chances sur 3 contre 1).
+
+**B. Avantages des titres.** Aucun n'ajoute de vie, pour rester en 5 manches maximum.
+- L'Invaincu : une fois par duel, change la question avant le vote.
+- Le Meurtrier : +1 voix quand l'adversaire n'a plus qu'une vie.
+- Le Survivant : +1 voix quand il ne lui reste qu'une vie.
+- Le Tombeur de légendes : annule l'effet du cadre adverse.
+- Revenu de loin : ne peut plus jamais redevenir Pourri.

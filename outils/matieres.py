@@ -1,0 +1,55 @@
+"""Fabrique les matières (peinture, grain, icônes) à partir de logo.jpg."""
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter as G, gaussian_filter1d as G1, map_coordinates
+R=np.random.default_rng(7)
+src=Image.open('logo.jpg').convert('RGB')
+def norm(a): return (a-a.mean())/a.std()
+def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+def save(a,nom):
+    im=np.zeros(a.shape+(4,),np.uint8); im[...,3]=(np.clip(a,0,1)*255).astype(np.uint8)
+    Image.fromarray(im).save(f'img/{nom}.webp',quality=60,alpha_quality=70,method=6)
+# --- logo (jamais redessiné : seulement redimensionné)
+src.save('img/logo.jpg',quality=78,optimize=True)
+for n in (180,192,512): src.resize((n,n),Image.LANCZOS).save(f'img/icone-{n}.png',optimize=True)
+# --- fond rouge répétable, prélevé dans le logo
+p=np.asarray(src.crop((560,0,560+400,130)),float); p2=np.asarray(src.crop((0,0,230,140)),float)
+big=np.asarray(src.crop((1000,620,1125,1125)),float)
+moy=np.asarray(src.crop((0,0,1125,120)),float).mean((0,1)); print('rouge haut',moy)
+n=480; lum=p.mean(2)-G(p.mean(2),12); s=lum.std()*.8
+g=G(R.normal(size=(n,n)),.62,mode='wrap'); g=g/g.std()*s
+sat=(p-G(p,(12,12,0))).std((0,1))/s
+Image.fromarray(np.clip(moy+g[...,None]*sat,0,255).astype(np.uint8)).save('img/rouge.jpg',quality=72)
+# --- grain transparent (clair/sombre)
+g=G(R.normal(size=(200,200)),.6,mode='wrap'); g/=g.std()
+im=np.zeros((200,200,4),np.uint8); im[...,:3]=np.where(g>0,255,0)[...,None]; im[...,3]=np.clip(abs(g)*20,0,70)
+Image.fromarray(im).save('img/grain.webp',quality=40,alpha_quality=50)
+# --- coups de pinceau
+def trait(W,H,sec=.5):
+    y,x=np.mgrid[0:H,0:W].astype(float); u=x/W
+    poils=norm(G(R.normal(size=(H,W)),(1.1,W*.09)))
+    gros=norm(G(R.normal(size=(H,W)),(H*.05,W*.12)))
+    onde=lambda a:G1(R.normal(size=W),W*.07)*a*H*4
+    haut=H*.09+onde(.05)+poils*H*.012; bas=H*.91+onde(.05)+poils*H*.012
+    a=ss(-1.2,1.2,y-haut)*ss(-1.2,1.2,bas-y)
+    bord=lambda k:(G1(R.normal(size=H),H*.05)*H**.5*.30+R.normal(size=H)*.10)[:,None]*k
+    g0=W*.022+bord(W*.012); d0=W*.972+bord(W*.022)
+    a*=ss(-2,2,x-g0)*ss(-2,2,d0-x)
+    seche=np.clip((u-(1-sec))/sec,0,1)**2.2*2.4+np.clip((.05-u)/.05,0,1)*1.2
+    a*=ss(-.35,.35,poils*.8+gros*.45+3.1-seche)
+    return a
+for i,(w,h,s) in enumerate([(900,220,.30),(900,170,.38),(900,170,.45),(520,170,.35)],1): save(trait(w,h,s),f'trait-{i}')
+# --- bord de peinture horizontal (haut du noir)
+W,H=1200,150; y,x=np.mgrid[0:H,0:W].astype(float)
+poils=norm(G(R.normal(size=(H,W)),(1.3,95),mode='wrap')); o=norm(G1(R.normal(size=W),70,mode='wrap')); o2=norm(G1(R.normal(size=W),16,mode='wrap'))
+t=(y-(H*.42+o*H*.10+o2*H*.02))/(H*.24)
+save(ss(-.12,.12,poils*.42+t),'bord')
+# --- anneau peint
+N=560; y,x=np.mgrid[0:N,0:N].astype(float)-N/2; r=np.hypot(x,y)/(N/2); th=((np.arctan2(y,x)+np.pi*.62)%(2*np.pi))/(2*np.pi)
+b=norm(G(R.normal(size=(160,900)),(1.1,75))); poil=map_coordinates(b,[np.clip((r-.78)/.24,0,1)*159,th*899],order=1)
+for nom,ri,ro in (('anneau',.815,.955),('anneau-fin',.945,.985)):
+    k=1 if nom=='anneau' else .3
+    v=(.012*np.sin(th*9)+.008*np.sin(th*21+1))*k
+    a=ss(-.012*k,.012*k,r-(ri+v))*ss(-.012*k,.012*k,(ro+v+poil*.012*k)-r)
+    a*=ss(-.3,.3,poil+3-np.clip((th-.62)/.38,0,1)**1.6*3.4)
+    save(a,nom)

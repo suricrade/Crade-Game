@@ -1,0 +1,139 @@
+@font-face{font-family:Titre;src:url(../fonts/titre.woff2);font-display:block}
+@font-face{font-family:Gras;src:url(../fonts/gras.woff2);font-display:block}
+@font-face{font-family:Texte;src:url(../fonts/texte-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Texte;src:url(../fonts/texte-700.woff2);font-weight:700;font-display:swap}
+:root{color-scheme:dark;--rouge:#ba2923;--vif:#d3241d;--noir:#070808;--blanc:#fff;--gris:#26282a;--doux:#c9c5c2;
+ --haut:env(safe-area-inset-top,0px);--bas:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{touch-action:manipulation;height:100%;margin:0;background:var(--noir);overscroll-behavior:none}
+body{color:var(--blanc);font:500 17px/1.4 Texte,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+#appli{position:relative;max-width:480px;height:100%;margin:auto;overflow:hidden}
+h1,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Écrans */
+.ecran{position:absolute;inset:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--rouge) url(../img/rouge.jpg) 0 0/192px;animation:arrive .28s ease-out}
+.ecran.actif{z-index:5}
+@keyframes arrive{from{opacity:0}}
+@keyframes part{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ecran,#recadrage.part{animation-duration:.01s}}
+h1{font:400 clamp(44px,14vw,62px)/.95 Titre,Impact,sans-serif;text-wrap:balance}
+.logo{background:url(../img/logo.jpg) 50% 100%/100% no-repeat;aspect-ratio:1;-webkit-mask:linear-gradient(transparent,#000 13%);mask:linear-gradient(transparent,#000 13%);flex:none}
+.marque{width:max-content;margin-inline:auto;font:400 min(33vw,158px)/.8 Titre,Impact,sans-serif;text-align:center;white-space:nowrap}
+.marque span{display:block;font-size:.5em;line-height:1;text-align:right}
+.barre{flex:none;padding:calc(var(--haut) + 10px) 12px 0;height:calc(var(--haut) + 62px)}
+.retour{width:60px;height:52px;display:grid;place-items:center}
+.retour svg{width:40px;fill:#fff}
+
+/* Le noir peint, avec son bord au pinceau */
+.noir{position:relative;background:var(--noir);flex:1 0 auto;display:flex;flex-direction:column;padding:6px 18px calc(var(--bas) + 18px)}
+#menu .noir{padding-top:18px}
+.noir::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:58px;background:var(--noir);-webkit-mask:url(../img/bord.webp) 0 0/100% 100%;mask:url(../img/bord.webp) 0 0/100% 100%;pointer-events:none}
+.noir>*{position:relative}
+
+/* Boutons = coups de pinceau */
+.trait{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 34px 8px 30px;text-align:left;font:400 25px/1.05 Gras,Impact,sans-serif}
+.trait::before{content:"";position:absolute;z-index:-1;inset:0 -6px;background:var(--c) url(../img/grain.webp) 0 0/133px;-webkit-mask:url(../img/trait-2.webp) 0 0/100% 100%;mask:url(../img/trait-2.webp) 0 0/100% 100%;transition:transform .12s}
+.trait.inverse::before{-webkit-mask-image:url(../img/trait-3.webp);mask-image:url(../img/trait-3.webp);transform:scaleX(-1)}
+.trait b{font-weight:400}
+.trait i{font:500 16px/1.25 Texte,Arial,sans-serif}
+.trait.rouge{--c:var(--vif)}
+.trait.blanc{--c:#fff;color:#0a0a0a}
+.trait.gris{--c:var(--gris);color:var(--doux)}
+.trait.grand{min-height:104px;font-size:36px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.trait.grand::before{-webkit-mask-image:url(../img/trait-1.webp);mask-image:url(../img/trait-1.webp)}
+button.trait:active::before{transform:scale(.97,.93)}
+button.trait.inverse:active::before{transform:scale(-.97,.93)}
+
+/* Photo ronde + anneau peint */
+.rond,.mini{display:block;border-radius:50%;overflow:hidden;background:#b9241f url(../img/logo.jpg) 57% 14%/152%}
+.rond img,.mini img{display:block;width:100%;height:100%;object-fit:cover}
+.anneau{position:absolute;inset:-11%;background:var(--noir);-webkit-mask:url(../img/anneau.webp) 0 0/100% 100%;mask:url(../img/anneau.webp) 0 0/100% 100%;pointer-events:none}
+
+/* Ouverture */
+#ouverture{overflow:hidden;cursor:pointer}
+#ouverture .marque{position:absolute;z-index:1;left:0;right:0;top:calc(var(--haut) + 11vh)}
+#ouverture .logo{position:absolute;bottom:0;left:50%;transform:translateX(-51%);width:max(104%,min(125%,70vh))}
+
+/* Menu */
+.tete{position:relative;flex:none;height:calc(var(--haut) + clamp(210px,47vh,430px))}
+.tete .logo{position:absolute;top:calc(var(--haut) - 14px);left:50%;transform:translateX(-50%);width:100%}
+.tete .marque{position:absolute;left:0;right:0;bottom:-6px;font-size:min(33vw,158px,17vh);z-index:1}
+.tete .marque span{font-size:.4em;line-height:.9}
+#menu .noir{gap:12px;justify-content:space-between}
+#menu .bientot{margin-bottom:auto}
+#menu .noir>[data-vers=collection]{margin-top:auto}
+#menu .noir>*{z-index:2}
+.bientot,.deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bientot .trait{min-height:58px;font-size:19px;justify-content:center;padding:6px 14px}
+.bientot .trait::before,.deux .trait::before{-webkit-mask-image:url(../img/trait-4.webp);mask-image:url(../img/trait-4.webp)}
+.mini{width:46px;height:46px;flex:none;margin-left:-2px}
+#menu-pseudo{white-space:nowrap}
+#menu-pseudo+i{margin-left:auto;flex:none}
+
+/* Profil */
+#profil h1{padding:0 24px;text-align:center}
+#profil form{flex:1;display:flex;flex-direction:column}
+.portrait{position:relative;display:block;width:min(62vw,33vh,280px);min-width:150px;aspect-ratio:1;margin:auto;margin-block:clamp(26px,5vh,56px) clamp(92px,12vh,116px);z-index:2;cursor:pointer;flex:none}
+.portrait .rond{position:absolute;inset:-3%}
+.portrait input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.portrait:focus-within .pastille{outline:3px solid #fff}
+.pastille{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%) rotate(-2deg);isolation:isolate;white-space:nowrap;padding:12px 26px;color:#0a0a0a;font:400 19px/1.1 Gras,Impact,sans-serif}
+.erreur-photo::before,.pastille::before,.champ::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;-webkit-mask:url(../img/trait-4.webp) 0 0/100% 100%;mask:url(../img/trait-4.webp) 0 0/100% 100%}
+.titre-champ{font:400 21px/1 Gras,Impact,sans-serif;margin-bottom:8px;padding-left:8px}
+.champ{position:relative;isolation:isolate}
+.champ::before{inset:0 -6px;-webkit-mask-image:url(../img/trait-3.webp);mask-image:url(../img/trait-3.webp)}
+.champ input{width:100%;height:72px;border:0;background:none;outline:0;padding:0 30px;color:#0a0a0a;font:400 27px/1 Gras,Impact,sans-serif;caret-color:var(--vif);-webkit-user-select:text;user-select:text}
+.champ input::placeholder{color:#6d6663;opacity:1}
+.message{min-height:30px;padding:6px 8px 0;font-size:18px;font-weight:700}
+.message:not(:empty)::before{content:"";display:block;height:7px;margin:0 0 6px -8px;background:var(--vif);-webkit-mask:url(../img/trait-2.webp) 0 0/100% 100%;mask:url(../img/trait-2.webp) 0 0/100% 100%}
+.erreur-photo{position:relative;isolation:isolate;z-index:3;width:max-content;max-width:100%;margin:-56px auto 8px;padding:12px 26px;text-align:center;font-weight:700;font-size:18px}
+#profil .grand{margin-top:auto;align-items:center}
+
+.erreur-photo::before{background:var(--noir)}
+
+/* En chantier */
+#chantier{overflow:hidden}
+#chantier h1{padding:8px 24px 14px}
+#chantier p{padding:0 26px;font-size:20px;max-width:24em}
+#chantier .logo{margin-top:auto;width:100%}
+
+/* Recadrage */
+#recadrage{background:var(--rouge) url(../img/rouge.jpg) 0 0/192px;z-index:10;overflow:hidden}
+#recadrage h1{padding:calc(var(--haut) + 18px) 20px 14px;font-size:38px;text-align:center}
+.zone{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#000}
+.zone img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
+.fenetre{position:absolute;box-shadow:0 0 0 2000px rgb(7 8 8/.68);pointer-events:none}
+.fenetre.rond-coupe{border-radius:50%}
+.fenetre .anneau{background:#fff;inset:-1.5%;-webkit-mask-image:url(../img/anneau-fin.webp);mask-image:url(../img/anneau-fin.webp)}
+.outils{position:relative;background:var(--noir);padding:14px 18px calc(var(--bas) + 16px);text-align:center}
+.zoom{display:flex;align-items:center;gap:16px;padding:6px 8px 12px;font-weight:700}
+input[type=range]{flex:1;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(#fff,#fff) 0 50%/100% 5px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--vif);border:4px solid #fff}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--vif);border:4px solid #fff}
+.deux .trait{justify-content:center;padding-inline:12px;font-size:23px}
+#ouverture{animation:none}
+#recadrage.part{animation:part .3s ease-in forwards}
+/* Petits écrans */
+@media(max-height:700px){
+ h1{font-size:42px}
+ .barre{height:calc(var(--haut) + 50px);padding-top:calc(var(--haut) + 2px)}
+ .barre:has([hidden]){height:calc(var(--haut) + 14px)}
+ .portrait{width:27vh;min-width:120px;margin-block:26px 88px}
+ .trait{min-height:62px}.trait.grand{min-height:84px;font-size:32px}
+ .champ input{height:62px}
+ .noir::before{height:44px}
+ .noir{padding-bottom:calc(var(--bas) + 10px)}
+ .bientot .trait{min-height:50px}
+ .tete .marque{font-size:13.5vh}
+ #menu .noir{gap:7px}#menu .bientot{margin-bottom:4px}
+}
+@media(max-height:620px){
+ .tete{height:calc(var(--haut) + 196px)}.tete .logo{width:68%;-webkit-mask-image:linear-gradient(transparent,#000 13%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 13%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+ .tete .marque{font-size:68px;bottom:-12px}
+ #menu .trait.grand{min-height:76px}#menu .trait{min-height:56px}#menu .bientot .trait{min-height:42px}#menu .noir{gap:4px}
+ .portrait{margin-block:22px 74px}.champ input{height:56px}#profil .trait.grand{min-height:74px}
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Crade game</title>
+<meta name="claude:search" content="Crade game, une appli de jeux de soirée entre potes, en rouge, noir et blanc façon peinture. On choisit son pseudo et sa photo de profil, puis on arrive au menu : jeu de cartes, collection et profil.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ba2923">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crade game">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" href="img/icone-192.png">
+<link rel="preload" as="image" href="img/logo.jpg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="appli">
+
+  <section class="ecran" id="ouverture">
+    <p class="marque">Crade<span>game</span></p>
+    <div class="logo"></div>
+  </section>
+
+  <section class="ecran" id="profil" hidden>
+    <header class="barre"><button class="retour" data-vers="menu" aria-label="Retour au menu"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M46 13C34 15 24 15 13 14L22 4 17 1 1 16 17 31 21 27 13 19C25 20 35 20 47 18Z"/></svg></button></header>
+    <h1 id="profil-titre">Qui es-tu ?</h1>
+    <form id="profil-form" novalidate>
+      <label class="portrait" for="photo">
+        <span class="rond"><img id="profil-photo" alt="" hidden></span>
+        <span class="anneau"></span>
+        <span class="pastille" id="photo-texte">Ajouter une photo</span>
+        <input type="file" id="photo" accept="image/*">
+      </label>
+      <p class="erreur-photo" id="photo-erreur" role="alert" hidden></p>
+      <div class="noir">
+        <label class="titre-champ" for="pseudo">Ton pseudo</label>
+        <div class="champ"><input id="pseudo" type="text" placeholder="Écris-le ici" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="profil-message"></div>
+        <p class="message" id="profil-message" role="status"></p>
+        <button class="trait rouge grand" id="profil-ok"><b>C’est parti</b></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="ecran" id="menu" hidden>
+    <div class="tete">
+      <div class="logo"></div>
+      <h1 class="marque">Crade<span>game</span></h1>
+    </div>
+    <nav class="noir">
+      <button class="trait rouge grand" data-vers="jeu"><b>Jeu de cartes</b><i>Créer ou rejoindre une partie</i></button>
+      <div class="bientot">
+        <div class="trait gris"><b>Bientôt</b></div>
+        <div class="trait gris inverse"><b>Bientôt</b></div>
+      </div>
+      <button class="trait blanc" data-vers="collection"><b>Ma collection</b></button>
+      <button class="trait blanc inverse" data-vers="profil"><span class="mini"><img id="menu-photo" alt="" hidden></span><b id="menu-pseudo">Profil</b><i>Profil</i></button>
+    </nav>
+  </section>
+
+  <section class="ecran" id="chantier" hidden>
+    <header class="barre"><button class="retour" data-vers="menu" aria-label="Retour au menu"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M46 13C34 15 24 15 13 14L22 4 17 1 1 16 17 31 21 27 13 19C25 20 35 20 47 18Z"/></svg></button></header>
+    <h1 id="chantier-titre"></h1>
+    <p id="chantier-texte"></p>
+    <div class="logo"></div>
+  </section>
+
+  <section class="ecran" id="recadrage" hidden aria-label="Recadrer la photo">
+    <h1>Cadre ta photo</h1>
+    <div class="zone" id="zone"><img id="zone-img" alt="" draggable="false"><div class="fenetre" id="fenetre"><span class="anneau"></span></div></div>
+    <div class="outils">
+      <p>Glisse pour déplacer, pince pour zoomer</p>
+      <label class="zoom">Zoom <input type="range" id="zoom" min="0" max="100" value="0"></label>
+      <div class="deux">
+        <button class="trait gris" id="recadrage-non"><b>Annuler</b></button>
+        <button class="trait rouge" id="recadrage-oui"><b>Valider</b></button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
