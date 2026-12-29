@@ -91,6 +91,14 @@ button.carte:active{transform:scale(.95)}
 .cadre-masterclass::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(#fff 0 7deg,var(--noir) 7deg 14deg,var(--vif) 14deg 21deg,var(--noir) 21deg 28deg);animation:tourne 26s linear infinite}
 .cadre-masterclass .carte-photo{inset:8.5% 11.5%;outline:max(1.5px,1.8cqw) solid #fff}
 .cadre-masterclass .carte-nom{font-size:min(calc(112cqw/var(--n)),13cqw);background:#fff;color:#0a0a0a}.cadre-masterclass .carte-nom::before{background:#fff}
+/* Sans photo : le nom prend toute la place */
+.sans-photo .carte-photo{background:#1b1d1f url(../img/grain.webp) 0 0/110px}
+.sans-photo .carte-nom{display:grid;place-content:center;inset:0;padding:4cqw;background:none;color:#fff;font-size:min(calc(135cqw/var(--m)),30cqw)}
+.sans-photo .carte-nom::before{content:none}
+.cadre-banger.sans-photo .carte-photo{background-color:var(--rouge)}
+.cadre-pourri.sans-photo .carte-nom,.cadre-masterclass.sans-photo .carte-nom{font-size:min(calc(112cqw/var(--m)),26cqw)}
+.eventail .sans-photo .carte-nom{display:grid}
+.coin.perd .sans-photo .carte-nom,.piste.ko .sans-photo .carte-nom{opacity:.4}
 @keyframes tourne{to{transform:rotate(1turn)}}
 
 /* Techniques */
@@ -187,7 +195,7 @@ input[type=range]{width:100%}
 .identite{display:grid;grid-template-columns:36% 1fr;gap:14px;align-items:start}
 .identite>div:last-child{display:grid;gap:7px}
 .photo-carte{position:relative;display:block;cursor:pointer}
-.vide-photo{position:absolute;inset:0 0 22%;background:var(--gris);display:grid;place-items:center;padding:8px;font:400 17px/1.1 var(--gras)}
+.invite{display:block;margin-top:6px;text-align:center;font-size:14px;font-weight:700;line-height:1.2;text-decoration:underline}
 .puces{display:flex;flex-wrap:wrap;gap:6px}
 .reste{font:700 15px/1 Texte,Arial,sans-serif;color:var(--doux)}
 .reste.alerte{color:#ff5a5e}

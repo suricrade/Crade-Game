@@ -21,7 +21,7 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 - [ ] À proposer : supprimer ou modifier une carte de la collection
 
 ## Étape 2 : cartes et collection
-- [x] Photo depuis la galerie, recadrage au format carte
+- [x] Photo depuis la galerie, recadrage au format carte ; facultative (le nom la remplace)
 - [x] Nom ; genre (homme, femme, bigenre, agenre, extraterrestre, chose + choix il/elle/ils/elles) ; accords
 - [x] 20 points : intelligence, force physique, résistance, pouvoir surnaturel [PROVISOIRE]
 - [x] Carte neuve : 0 technique, cadre Normal, palmarès vide

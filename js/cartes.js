@@ -12,12 +12,16 @@ export const STATS = { int: 'Intelligence', force: 'Force physique', res: 'Rési
 const GENRES = { homme: 'Homme', femme: 'Femme', bigenre: 'Bigenre', agenre: 'Agenre', extraterrestre: 'Extraterrestre', chose: 'Chose' };
 
 export function carte(c, { classe = '', onclick, ...props } = {}) {
-  return el((onclick ? 'button' : 'div') + '.carte.cadre-' + (c.cadre ?? 'normal') + classe, { onclick, type: onclick && 'button', ...props },
+  return el((onclick ? 'button' : 'div') + '.carte.cadre-' + (c.cadre ?? 'normal') + (c.photo ? '' : '.sans-photo') + classe, { onclick, type: onclick && 'button', ...props },
     el('span.carte-photo', {}, c.photo && el('img', { src: c.photo, alt: '', draggable: false, decoding: 'sync' }),
-      el('span.carte-nom', { style: { '--n': tailleNom(c.nom) } }, c.nom)));
+      el('span.carte-nom', { style: { '--n': tailleNom(c.nom), '--m': plusLong(c.nom) } }, c.photo ? c.nom : coupable(c.nom))));
 }
 /** Largeur à prévoir : le mot le plus long, ou la moitié du nom s'il tient sur deux lignes. */
 const tailleNom = (n) => Math.max(8, ...n.split(/[\s-]/).map((m) => m.length), n.length > 9 ? Math.ceil(n.length / 2) + 2 : n.length);
+/** Sans photo, le nom prend toute la carte : sa taille dépend du mot le plus long. */
+const plusLong = (n) => Math.max(4, ...n.split(/[\s-]/).map((m) => (m.length > 10 ? Math.ceil(m.length / 2) + 1 : m.length)), Math.ceil(n.length / 3));
+/** Un mot de plus de 10 lettres peut se couper au milieu, avec un tiret. */
+const coupable = (n) => n.replace(/[^\s-]{11,}/g, (m) => { const l = [...m], i = Math.ceil(l.length / 2); return l.slice(0, i).join('') + '\u00ad' + l.slice(i).join(''); });
 export function technique(t, { onclick, sous, classe = '', ...props } = {}) {
   return el((onclick ? 'button' : 'div') + '.technique' + (encre(t.couleur, true) < .03 ? '.sombre' : '') + classe, { ...props, onclick, type: onclick && 'button', style: { '--c': t.couleur, color: encre(t.couleur) } },
     el('b', {}, t.nom), el('span', {}, sous ?? `${t.type === 'attaque' ? 'Attaque' : 'Défense'} niveau ${niveau(t)}, ${REGLAGES.techniques.utilisationsParPartie[niveau(t)]} fois par partie. Inventée par ${t.auteur}`));
@@ -69,15 +73,16 @@ export function ecranCarte(e) {
   function lireNom() {
     b.nom = nom.value.trim().replace(/\s+/g, ' '); msg.textContent = '';
     const etiquette = apercu.querySelector('.carte-nom'); if (!etiquette) return;
-    etiquette.textContent = b.nom || 'Son nom'; etiquette.style.setProperty('--n', tailleNom(etiquette.textContent));
+    const n = b.nom || 'Son nom'; etiquette.textContent = b.photo ? n : coupable(n);
+    etiquette.style.setProperty('--n', tailleNom(n)); etiquette.style.setProperty('--m', plusLong(n));
   }
   function peindre() {
     apercu.querySelector('.carte')?.remove();
-    const c = carte({ ...b, nom: b.nom || 'Son nom' }); // le nom se voit même avant la photo
-    if (!b.photo) c.querySelector('.carte-photo').prepend(el('span.vide-photo', {}, 'Choisir une photo'));
-    apercu.prepend(c);
+    const c = carte({ ...b, nom: b.nom || 'Son nom' });
+    apercu.prepend(c); invite.textContent = b.photo ? 'Changer la photo' : 'Ajouter une photo (facultatif)';
   }
-  apercu.append(fichier);
+  const invite = el('span.invite', {});
+  apercu.append(invite, fichier);
   const pronoms = el('.puces', { hidden: true, role: 'group', 'aria-label': 'Pronom' });
   const puces = (hote, liste, cle, suite) => hote.append(...Object.entries(liste).map(([v, t]) => el('button.puce', { type: 'button', 'aria-pressed': 'false', onclick: (ev) => {
     b[cle] = v; msg.textContent = ''; [...hote.children].forEach((x) => x.setAttribute('aria-pressed', x === ev.currentTarget)); suite?.();
@@ -99,7 +104,7 @@ export function ecranCarte(e) {
     if (occupe) return;
     lireNom(); // toujours ce qui est écrit dans le champ, même si le clavier n'a pas prévenu
     const r = R.pointsStats - total();
-    const souci = !b.photo ? 'Il manque la photo.' : !b.nom ? 'Il manque le nom.' : !b.genre ? 'Choisis un genre.' : b.genre === 'chose' && !b.pronom ? 'Choisis un pronom pour cette chose.' : r ? `Il te reste ${r} point${r > 1 ? 's' : ''} à placer.` : '';
+    const souci = !b.nom ? 'Il manque le nom.' : !b.genre ? 'Choisis un genre.' : b.genre === 'chose' && !b.pronom ? 'Choisis un pronom pour cette chose.' : r ? `Il te reste ${r} point${r > 1 ? 's' : ''} à placer.` : '';
     if (souci) { msg.textContent = souci; return; }
     occupe = true;
     const pronom = b.genre === 'chose' ? b.pronom : { homme: 'il', femme: 'elle', extraterrestre: 'il' }[b.genre] ?? 'iel';
