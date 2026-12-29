@@ -24,7 +24,7 @@ from scipy.ndimage import label
 def nettoyer(im):  # supprime les poussières isolées
     a=np.asarray(im).copy(); l,k=label(a[...,3]>60); t=np.bincount(l.ravel()); a[...,3][(t<60)[l]&(l>0)]=0; a[...,3][l==0]=np.minimum(a[...,3][l==0],0); return Image.fromarray(a)
 de=nettoyer(detourer(src,.42,.9)); de=de.crop(de.getbbox()); print('dé',de.size); de.save('img/de.webp',quality=82,alpha_quality=90,method=6)
-su=nettoyer(detourer(Image.open('suricate.jpg').convert('RGB'),.30,.8)); print('suricate',su.getbbox()); su.save('img/suricate.webp',quality=80,alpha_quality=90,method=6)
+su=nettoyer(detourer(Image.open('outils/sources/suricate.jpg').convert('RGB'),.30,.8)); print('suricate',su.getbbox()); su.save('outils/sources/suricate.webp',quality=80,alpha_quality=90,method=6)
 for n in (180,192,512): src.resize((n,n),Image.LANCZOS).save(f'img/icone-{n}.png',optimize=True)
 f=Image.open('img/rouge.jpg').resize((512,512)); d=de.resize((round(de.width*350/de.height),350),Image.LANCZOS); f.paste(d,((512-d.width)//2,81),d); f.save('img/icone-ronde.png',optimize=True)
 # --- grain transparent (clair/sombre)
@@ -71,3 +71,9 @@ b=norm(G(R.normal(size=(240,1400)),(1.2,110))); poil=map_coordinates(b,[np.clip(
 bord=.9+.02*np.sin(th*13)+.012*np.sin(th*31)+poil*.022
 a=ss(-.01,.01,bord-r)*ss(-.3,.3,poil+2.9-np.clip((r-.55)/.4,0,1)**2*1.9-np.clip((th-.75)/.25,0,1)*1.2)
 save(a,'sol')
+# --- carte Pourri : contour déchiré, troué
+W,H=500,700; y,x=np.mgrid[0:H,0:W].astype(float)
+def dechire(n): return abs(G1(R.normal(size=n),n*.018,mode='wrap'))*n**.5*.62+abs(R.normal(size=n))*1.3
+d=np.minimum.reduce([x-(3+dechire(H))[:,None],(W-4-dechire(H))[:,None]-x,y-(3+dechire(W))[None],(H-4-dechire(W))[None]-y])
+taches=norm(G(R.normal(size=(H,W)),9)); bordure=np.minimum.reduce([x,W-x,y,H-y])
+save(ss(-1.2,1.2,d)*(1-ss(1.75,1.95,taches)*(bordure<34)),'carte-pourri')

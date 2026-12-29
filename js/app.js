@@ -2,7 +2,8 @@ import { REGLAGES } from './reglages.js';
 import { lireProfil, ecrireProfil, ouvrirCollection } from './stockage.js';
 import * as nav from './nav.js';
 import { ecranCollection, ecranFiche, ecranCarte } from './cartes.js';
-import { ecranJeu, ecranEquipe, ecranTechniques, ecranArene } from './partie.js';
+import { ecranMenu, arreterMenu } from './menu.js';
+import { ecranEquipe, ecranTechniques, ecranArene } from './partie.js';
 import { recadrer, fermerRecadrage } from './recadrage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,13 +12,13 @@ let photo = null, courant = 'ouverture';
 
 /* ---------- Écrans ---------- */
 // Écrans construits à la demande : chacun remplit sa section, ou renvoie le nom d'un autre écran.
-const RENDUS = { jeu: ecranJeu, collection: ecranCollection, fiche: ecranFiche, carte: ecranCarte, equipe: ecranEquipe, techniques: ecranTechniques, arene: ecranArene };
+const RENDUS = { menu: ecranMenu, collection: ecranCollection, fiche: ecranFiche, carte: ecranCarte, equipe: ecranEquipe, techniques: ecranTechniques, arene: ecranArene };
 for (const nom of Object.keys(RENDUS)) { const e = document.createElement('section'); e.className = 'ecran'; e.id = nom; e.hidden = true; $('appli').insertBefore(e, $('recadrage')); }
 
 function montrer(nom) {
   if (nom === courant) return;
   const ancien = $(courant), nouveau = $(nom);
-  if (nom === 'menu') remplirMenu();
+  if (courant === 'menu') arreterMenu();
   if (nom === 'profil') remplirProfil();
   if (RENDUS[nom]) {
     nouveau.replaceChildren();
@@ -39,23 +40,12 @@ function naviguer() {
 nav.brancher(naviguer);
 document.querySelectorAll('[data-vers]').forEach((b) => b.addEventListener('click', () => (b.dataset.vers === 'menu' ? nav.retour() : nav.aller(b.dataset.vers))));
 
-/* ---------- Menu ---------- */
 function mettrePhoto(img, src) { img.hidden = !src; if (src) img.src = src; else img.removeAttribute('src'); }
-function remplirMenu() {
-  const p = lireProfil();
-  $('menu-pseudo').textContent = p.pseudo;
-  requestAnimationFrame(ajusterPseudo);
-  mettrePhoto($('menu-photo'), p.photo);
-}
-
-function ajusterPseudo() { // un pseudo large rétrécit au lieu d'être coupé
-  const b = $('menu-pseudo'); let t = 25;
-  do { b.style.fontSize = t + 'px'; t -= 1; } while (b.scrollWidth > b.clientWidth && t > 9);
-}
 
 /* ---------- Profil (première fois et modification) ---------- */
 function apercu() {
   mettrePhoto($('profil-photo'), photo);
+  $('profil-initiale').textContent = [...$('pseudo').value.trim()][0] ?? '?';
   $('photo-texte').textContent = photo ? 'Changer la photo' : 'Ajouter une photo';
 }
 function remplirProfil() {
@@ -70,7 +60,7 @@ function remplirProfil() {
 $('pseudo').maxLength = P.pseudoMax;
 const erreurPhoto = (t) => { $('photo-erreur').textContent = t; $('photo-erreur').hidden = !t; };
 const erreur = (t, champ) => { $('profil-message').textContent = t; $('pseudo').setAttribute('aria-invalid', !!champ); };
-$('pseudo').addEventListener('input', () => erreur(''));
+$('pseudo').addEventListener('input', () => { erreur(''); apercu(); });
 $('photo').addEventListener('change', async (ev) => {
   const fichier = ev.target.files[0]; ev.target.value = '';
   if (!fichier) return;
@@ -96,7 +86,7 @@ $('profil-form').addEventListener('submit', (ev) => {
 /* ---------- Démarrage ---------- */
 const debut = Date.now();
 const pret = Promise.all([document.fonts.load('20px Titre'), document.fonts.load('20px Gras'), ouvrirCollection()]).catch(() => {});
-const passer = () => { if (courant === 'ouverture') { addEventListener('popstate', () => { if (!fermerRecadrage()) nav.surRetour(); }); naviguer(); } };
+const passer = () => { if (courant === 'ouverture') { addEventListener('popstate', () => { if (!fermerRecadrage()) nav.surRetour(); }); if (history.state?.couche) history.back(); else naviguer(); } };
 $('ouverture').addEventListener('click', passer);
 Promise.race([pret, new Promise((r) => setTimeout(r, 3000))])
   .then(() => setTimeout(passer, Math.max(0, REGLAGES.ouvertureMs - (Date.now() - debut))));

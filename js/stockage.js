@@ -1,4 +1,6 @@
 // Sauvegarde sur le téléphone. À l'étape en ligne, Firebase viendra se brancher ici.
+import { REGLAGES } from './reglages.js';
+import { normaliser, palmaresNeuf } from './moteur.js';
 const lire = (cle) => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
 const ecrire = (cle, v) => { try { v == null ? localStorage.removeItem(cle) : localStorage.setItem(cle, JSON.stringify(v)); return true; } catch { return false; } };
 
@@ -10,8 +12,22 @@ export const lireProfil = () => (profil ??= lire(CLE));
 export function ecrireProfil(p) { const ok = ecrire(CLE, p); if (ok) profil = p; return ok; }
 
 /* Partie en cours */
-export const lirePartie = () => lire('crade.partie');
+export const lirePartie = () => { const s = lire('crade.partie'); return s?.v === 2 ? s : null; }; // ancienne version : on repart de zéro
 export const ecrirePartie = (s) => ecrire('crade.partie', s);
+
+/* Carrière des personnages des bots : cadres, titres et palmarès évoluent d'une partie à l'autre */
+let carrieres = null;
+export const lireCarrieres = () => (carrieres ??= lire('crade.carrieres') ?? {});
+export function garderCarrieres(cartes) {
+  lireCarrieres();
+  for (const { perso, cadre, titres, palmares, rencontres } of cartes) { if (carrieres[perso]?.cadre !== cadre) delete carrieres[perso]; carrieres[perso] = structuredClone({ cadre, titres, palmares, rencontres }); }
+  // Trop de légendes tue la légende : au-delà du quota, la plus ancienne repart de zéro.
+  for (const [cadre, max] of Object.entries(REGLAGES.solo.legendes)) {
+    const l = Object.entries(carrieres).filter(([, c]) => c.cadre === cadre);
+    for (const [id, c] of l.slice(0, Math.max(0, l.length - max))) carrieres[id] = { cadre: 'normal', titres: [], palmares: palmaresNeuf(), rencontres: c.rencontres };
+  }
+  ecrire('crade.carrieres', carrieres);
+}
 
 /* Collection : IndexedDB (assez de place pour les photos), avec copie en mémoire */
 let base = null; const cartes = new Map();
@@ -24,7 +40,7 @@ export async function ouvrirCollection() {
   try {
     base = await ouvrirBase();
     const tout = await new Promise((ok, non) => { const r = base.transaction('cartes').objectStore('cartes').getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => non(r.error); });
-    tout.forEach((c) => cartes.set(c.id, c));
+    tout.forEach((c) => cartes.set(c.id, normaliser(c)));
     navigator.storage?.persist?.().catch(() => {});
   } catch { base = null; }
 }

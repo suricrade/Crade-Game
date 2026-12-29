@@ -5,7 +5,7 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 
 ## Étape 1 : DA, ouverture, pseudo et photo, menu
 - [x] Rouge, noir, blanc, grain, coups de pinceau
-- [x] Écran d’ouverture et menu avec le logo (dé), icône
+- [x] Écran d’ouverture et menu ; logo (dé) seulement sur l'icône et 1 s au lancement
 - [x] Pseudo + photo, recadrage au doigt, compression
 - [x] Menu : jeu de cartes, 2 « Bientôt », ma collection, profil
 - [x] Icône, plein écran, vertical (actifs une fois l'appli hébergée)
@@ -15,7 +15,9 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 ## Mode solo (demandé après l'étape 1)
 - [x] 3 bots, personnages historiques, images du domaine public, anecdotes « Le savais-tu ? »
 - [x] Bots : votent, utilisent et apprennent des techniques ; ils ne volent pas
-- [ ] À décider : durée (environ 75 votes avec 5 cartes), palmarès gagné contre les bots compté ou non
+- [x] Refonte : textes plus petits, tout visible, menu animé, partie courte (3 cartes, 2 vies) ou longue (5 cartes, 3 vies)
+- [x] Corrigé : impossible d'écrire le nom d'une carte ou d'une technique
+- [ ] À décider : une technique de départ par carte, palmarès gagné contre les bots compté ou non
 - [ ] À proposer : supprimer ou modifier une carte de la collection
 
 ## Étape 2 : cartes et collection
@@ -24,7 +26,7 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 - [x] 20 points : intelligence, force physique, résistance, pouvoir surnaturel [PROVISOIRE]
 - [x] Carte neuve : 0 technique, cadre Normal, palmarès vide
 - [x] Collection : liste, fiche détaillée (techniques, cadre, palmarès)
-- [ ] Dessiner les 4 cadres (Normal fait) : Pourri, Normal, Banger, Masterclass
+- [x] Dessiner les 4 cadres (Normal fait) : Pourri, Normal, Banger, Masterclass
 
 ## Étape 3 : en ligne
 - [ ] Projet Firebase gratuit, guidé clic par clic
@@ -49,13 +51,13 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 - [x] 1 attaque + 1 défense par joueur et par partie, couleur libre, « inventée par »
 - [x] Apprentissage après victoire, 4 maximum, remplacement [PROVISOIRE]
 - [x] Puissance : 3 niveaux ; effets de vote [PROVISOIRE]
-- [ ] Alliances avant le vote [PROVISOIRE]
+- [x] Alliances avant le vote (contre les bots) [PROVISOIRE]
 - [x] Vol définitif, 1 par partie, sur une carte mise KO [PROVISOIRE]
 
 ## Étape 6 : palmarès, cadres, titres, dialogues
-- [ ] Montée et descente des cadres, effets au vote [PROVISOIRE]
-- [ ] 5 titres accordés au genre, avantages (proposition B)
-- [ ] Dialogues pré-écrits : gros palmarès, revanche, petit nouveau contre légende
+- [x] Montée et descente des cadres, effets au vote [PROVISOIRE]
+- [x] 5 titres accordés au genre, avantages (proposition B)
+- [x] Dialogues pré-écrits : gros palmarès, revanche, petit nouveau contre légende
 
 ## Propositions à valider
 **A. Partie à deux.** Les deux joueurs votent en secret. D'accord : la carte choisie gagne la manche. Pas d'accord : tirage au sort pondéré par la stat liée à la question (stats 8 contre 4 = 2 chances sur 3 contre 1).
