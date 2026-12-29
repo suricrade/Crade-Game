@@ -1,9 +1,9 @@
 // Réseau d'abord (toujours la dernière version), copie locale si pas de connexion.
-const CACHE = 'suricrade-1';
+const CACHE = 'suricrade-2';
 const FICHIERS = ['./', 'css/style.css', 'manifest.webmanifest',
   ...['app', 'reglages', 'stockage', 'recadrage'].map((n) => `js/${n}.js`),
   ...['titre', 'gras', 'texte-500', 'texte-700'].map((n) => `fonts/${n}.woff2`),
-  ...['logo.jpg', 'rouge.jpg', 'grain.webp', 'bord.webp', 'anneau.webp', 'anneau-fin.webp', 'trait-1.webp', 'trait-2.webp', 'trait-3.webp', 'trait-4.webp', 'icone-180.png', 'icone-192.png'].map((n) => `img/${n}`)];
+  ...['de.webp', 'suricate.webp', 'rouge.jpg', 'grain.webp', 'bord.webp', 'anneau.webp', 'anneau-fin.webp', 'trait-1.webp', 'trait-2.webp', 'trait-3.webp', 'trait-4.webp', 'icone-180.png', 'icone-192.png'].map((n) => `img/${n}`)];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS))); });
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('suricrade-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => clients.claim())));

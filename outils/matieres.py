@@ -1,25 +1,32 @@
-"""Fabrique les matières (peinture, grain, icônes) à partir de logo.jpg."""
+"""Fabrique les matières (peinture, grain, icônes) à partir de logo.png (le dé) et suricate.jpg."""
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, gaussian_filter1d as G1, map_coordinates
 R=np.random.default_rng(7)
-src=Image.open('logo.jpg').convert('RGB')
+src=Image.open('logo.png').convert('RGB')
 def norm(a): return (a-a.mean())/a.std()
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def save(a,nom):
     im=np.zeros(a.shape+(4,),np.uint8); im[...,3]=(np.clip(a,0,1)*255).astype(np.uint8)
     Image.fromarray(im).save(f'img/{nom}.webp',quality=60,alpha_quality=70,method=6)
-# --- logo (jamais redessiné : seulement redimensionné)
-src.save('img/logo.jpg',quality=78,optimize=True)
+# --- fond rouge répétable, accordé au rouge et au grain du logo
+p=np.asarray(src.crop((0,0,1254,160)),float); moy=p.mean((0,1)); print('rouge',moy.round())
+n=480; hf=p-G(p,(12,12,0)); lum=p.mean(2)-G(p.mean(2),12); s=lum.std(); sat=hf.std((0,1))/s
+g=G(R.normal(size=(n,n)),.8,mode='wrap'); g=g/g.std()*s
+Image.fromarray(np.clip(moy+g[...,None]*sat,0,255).astype(np.uint8)).save('img/rouge.jpg',quality=74)
+# --- images jamais redessinées : on retire seulement le fond rouge
+def detourer(im,seuil,flou):
+    a=np.asarray(im,float); d=G(a,(flou,flou,0)); k=(d[...,0]-(d[...,1]+d[...,2])/2)/255
+    al=1-ss(seuil*.45,seuil,k)
+    v=a.mean(2); v=G(v,.4); gris=np.where(v>110,np.clip(v*1.25,0,255),v*.55)  # noir et blanc, sans reflet rouge
+    return Image.fromarray(np.dstack([gris]*3+[al*255]).astype(np.uint8))
+from scipy.ndimage import label
+def nettoyer(im):  # supprime les poussières isolées
+    a=np.asarray(im).copy(); l,k=label(a[...,3]>60); t=np.bincount(l.ravel()); a[...,3][(t<60)[l]&(l>0)]=0; a[...,3][l==0]=np.minimum(a[...,3][l==0],0); return Image.fromarray(a)
+de=nettoyer(detourer(src,.42,.9)); de=de.crop(de.getbbox()); print('dé',de.size); de.save('img/de.webp',quality=82,alpha_quality=90,method=6)
+su=nettoyer(detourer(Image.open('suricate.jpg').convert('RGB'),.30,.8)); print('suricate',su.getbbox()); su.save('img/suricate.webp',quality=80,alpha_quality=90,method=6)
 for n in (180,192,512): src.resize((n,n),Image.LANCZOS).save(f'img/icone-{n}.png',optimize=True)
-# --- fond rouge répétable, prélevé dans le logo
-p=np.asarray(src.crop((560,0,560+400,130)),float); p2=np.asarray(src.crop((0,0,230,140)),float)
-big=np.asarray(src.crop((1000,620,1125,1125)),float)
-moy=np.asarray(src.crop((0,0,1125,120)),float).mean((0,1)); print('rouge haut',moy)
-n=480; lum=p.mean(2)-G(p.mean(2),12); s=lum.std()*.8
-g=G(R.normal(size=(n,n)),.62,mode='wrap'); g=g/g.std()*s
-sat=(p-G(p,(12,12,0))).std((0,1))/s
-Image.fromarray(np.clip(moy+g[...,None]*sat,0,255).astype(np.uint8)).save('img/rouge.jpg',quality=72)
+f=Image.open('img/rouge.jpg').resize((512,512)); d=de.resize((round(de.width*350/de.height),350),Image.LANCZOS); f.paste(d,((512-d.width)//2,81),d); f.save('img/icone-ronde.png',optimize=True)
 # --- grain transparent (clair/sombre)
 g=G(R.normal(size=(200,200)),.6,mode='wrap'); g/=g.std()
 im=np.zeros((200,200,4),np.uint8); im[...,:3]=np.where(g>0,255,0)[...,None]; im[...,3]=np.clip(abs(g)*20,0,70)

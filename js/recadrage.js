@@ -81,7 +81,7 @@ export async function recadrer(fichier, { rond = false, format = 1, largeur, max
     const c = document.createElement('canvas');
     c.width = largeur; c.height = Math.round(largeur / format);
     const g = c.getContext('2d');
-    g.imageSmoothingQuality = 'high'; g.fillStyle = '#ba2923'; g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingQuality = 'high'; g.fillStyle = '#d30e12'; g.fillRect(0, 0, c.width, c.height);
     g.drawImage(img, (f.x - x) / e, (f.y - y) / e, f.w / e, f.h / e, 0, 0, c.width, c.height);
     let q = .82; // on baisse la qualité jusqu'à passer sous le poids maximum
     do { resultat = c.toDataURL('image/jpeg', q); q -= .08; } while (resultat.length * .75 > maxKo * 1024 && q > .25);

@@ -5,7 +5,7 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 
 ## Étape 1 : DA, ouverture, pseudo et photo, menu
 - [x] Rouge, noir, blanc, grain, coups de pinceau
-- [x] Écran d'ouverture avec le logo
+- [x] Écran d’ouverture et menu avec le logo (dé), icône
 - [x] Pseudo + photo, recadrage au doigt, compression
 - [x] Menu : jeu de cartes, 2 « Bientôt », ma collection, profil
 - [x] Icône, plein écran, vertical (actifs une fois l'appli hébergée)
