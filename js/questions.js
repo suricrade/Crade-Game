@@ -165,6 +165,76 @@ collant|surn|+|flippant en ex
 chaud|force|+|dangereux pour un couple stable
 fete|res|+|proche de la cure
 mytho|int|+|fort pour faire semblant de bosser
+prison|int|+|susceptible de demander « c’est filmé ? » avant de répondre
+prison|int|-|susceptible de laisser un avis Google sur la scène de crime
+prison|int|+|susceptible d’avoir préparé sa phrase pour les journalistes
+prison|force|+|susceptible de dire « il est tombé » quatre fois
+prison|int|-|susceptible de confondre l’indic avec un pote
+prison|int|+|susceptible d’avoir un alibi pour un truc que personne n’a encore trouvé
+traitre|int|+|susceptible de t’aider à déménager pour repérer
+traitre|int|+|susceptible de mettre « RIP » en story avant de prévenir ta famille
+traitre|int|+|susceptible de dire « on verra » pour te sauver la vie
+traitre|int|+|susceptible de garder une capture d’écran de 2017 pour le bon moment
+traitre|int|+|susceptible de dire « moi j’ai rien dit » avant qu’on demande
+traitre|int|+|susceptible de se marier avec ton ex et de te demander d’être témoin
+traitre|int|+|susceptible de récupérer ton chien, tes potes et ta mère
+fragile|res|-|susceptible de demander à une IA si elle l’aime bien
+fragile|res|-|susceptible de se faire ghoster par son propre notaire
+fragile|res|-|susceptible de dire « c’est rien » avec le regard d’un chien d’autoroute
+fragile|res|-|susceptible de réserver pour deux et de manger pour trois
+fragile|res|-|susceptible d’avoir préparé son discours pour un mariage où on l’a pas invité
+fragile|res|-|susceptible de recevoir un « bon courage » de son horoscope
+fragile|res|-|susceptible de remercier son ravisseur pour l’écoute
+collant|res|+|susceptible d’apprendre la rupture par la nouvelle
+collant|surn|+|susceptible de regarder si son ex est en ligne pendant un accouchement
+collant|int|-|susceptible de dire « nous » au bout de deux heures
+collant|res|+|susceptible de liker toutes les photos jusqu’au baptême
+collant|int|+|susceptible de changer de boulot pour croiser quelqu’un à la machine à café
+lit|res|-|susceptible de s’entendre dire « t’inquiète, c’est la fatigue » un dimanche matin
+lit|int|-|susceptible de demander si c’est bon, puis si c’est fini
+lit|surn|+|susceptible de regarder dans les yeux beaucoup trop longtemps
+lit|res|-|susceptible de prévenir « dans deux minutes » et d’avoir déjà terminé
+lit|int|-|susceptible de parler de sa mère au pire moment
+chaud|int|+|susceptible de sortir de thérapie de couple avec la psy
+chaud|int|-|susceptible de draguer son avocat pendant l’audience
+chaud|int|-|susceptible de dire « je cherche rien de sérieux » à son propre mariage
+chaud|force|+|susceptible de se faire bannir d’une appli par la modération humaine
+con|int|-|susceptible de poser pour la photo de son propre avis de recherche
+con|int|-|susceptible de rappeler l’arnaqueur parce que ça a coupé
+con|int|-|susceptible de demander un remboursement à la secte
+con|int|-|susceptible de se faire tatouer un prénom le mardi et larguer le jeudi
+con|int|-|susceptible d’appeler le numéro d’urgence pour demander l’heure
+con|int|-|susceptible de confondre le plan d’évacuation avec le menu
+con|int|-|susceptible de signer un contrat « pour faire plaisir »
+ego|int|+|susceptible de demander qui était là, à son propre enterrement
+ego|int|+|susceptible de se présenter par son nombre d’abonnés, soit 212
+ego|int|+|susceptible d’appeler ça « une pause » alors que c’est un licenciement
+ego|int|+|susceptible de faire une minute de silence sur lui-même
+ego|int|+|susceptible de quitter une soirée pour voir si on le remarque
+ego|int|-|susceptible d’écrire une autobiographie de neuf pages, dont deux de photos
+mytho|int|+|susceptible de dire « je suis presque là » depuis sa baignoire
+mytho|int|+|susceptible de citer un ami mort qui répond encore aux messages
+mytho|int|+|susceptible de dire « j’ai arrêté » avec le truc à la main
+mytho|int|+|susceptible d’avoir un CV classé au rayon fiction
+radin|int|+|susceptible de demander un acompte pour donner un rein
+radin|int|+|susceptible de revendre la bague avant la réponse
+radin|int|+|susceptible de proposer un covoiturage au corbillard
+radin|int|+|susceptible de t’offrir ton propre pull pour Noël
+beauf|int|-|susceptible de dire « elle est bien conservée » devant un cercueil
+beauf|int|-|susceptible de donner des conseils de couple entre deux divorces
+beauf|force|+|susceptible de se faire exclure d’un groupe de voisins en une matinée
+fete|int|-|susceptible de se réveiller marié, propriétaire ou recherché
+fete|res|-|susceptible de demander pardon à une plante verte
+fete|int|-|susceptible d’apprendre sa soirée dans le journal local
+fete|res|+|susceptible de rentrer avec les chaussures de quelqu’un, et pas la personne
+survie|int|+|susceptible de cacher la dernière barre de céréales et de prier avec vous
+survie|int|-|susceptible de mourir de soif à côté du robinet
+survie|int|+|susceptible de rejoindre les zombies pour l’ambiance
+bizarre|surn|+|susceptible de dire « belle peau » à un inconnu, sans contexte
+bizarre|int|+|susceptible de connaître l’odeur d’un grenier fermé depuis 1998
+bizarre|surn|+|susceptible d’être sur toutes les photos des années 1900
+crade|res|+|susceptible de considérer la douche comme une opinion
+crade|int|-|susceptible d’avoir un frigo classé scène de crime
 `;
 export const QUESTIONS = LISTE.trim().split('\n').map((l, id) => {
   const [theme, stat, sens, texte] = l.split('|');

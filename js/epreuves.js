@@ -37,7 +37,7 @@ export const ALTERS = {
   possede: ['après le divorce', { int: 4, force: 5, res: 2, surn: 9 }, 'J’ai jamais été aussi bien. J’ai pris la moto.'],
   slip: ['sur LinkedIn', { int: 3, force: 7, res: 7, surn: 3 }, 'Perdre ce duel m’a beaucoup appris sur le management.'],
 };
-export const PHRASES = ['J’ai dit à ma mère que c’était un stage.', 'Mon avocat m’a déconseillé de venir.', 'Je connais personne ici, et ça m’arrange.', 'J’ai déjà perdu pire que toi.', 'Je suis venu{e} pour l’ambiance. Je suis déçu{e}.', 'Si je gagne, vous m’invitez la prochaine fois ?', 'J’ai pas d’amis, j’ai des témoins.', 'Personne ne sait que je suis là. Personne n’a demandé.', 'Je me bats pour mes enfants. J’en ai pas.', 'Mon psy a dit d’essayer un sport.', 'J’ai rien à perdre, on vérifie chaque mois.', 'On m’attend nulle part. Prends ton temps.'].map((x) => x.replace(/\{e\}/g, '·e'));
+export const PHRASES = ['J’ai dit à ma mère que c’était un stage.', 'Mon avocat m’a déconseillé de venir.', 'Je connais personne ici, et ça m’arrange.', 'J’ai déjà perdu pire que toi.', 'Je suis venu{e} pour l’ambiance. Je suis déçu{e}.', 'Si je gagne, vous m’invitez la prochaine fois ?', 'J’ai pas d’amis, j’ai des témoins.', 'Personne ne sait que je suis là. Personne n’a demandé.', 'Je me bats pour mes enfants. J’en ai pas.', 'Mon psy a dit d’essayer un sport.', 'J’ai rien à perdre, on vérifie chaque mois.', 'On m’attend nulle part. Prends ton temps.', 'Je viens de sortir. De quoi, ça vous regarde pas.', 'J’ai mis un caleçon propre au cas où l’hôpital.', 'Je fais ça pour un ami qui m’a dit de pas venir.', 'J’ai rêvé que je gagnais. Je pleurais quand même.', 'Mon ex regarde, normalement.', 'Je suis assuré depuis ce matin.'].map((x) => x.replace(/\{e\}/g, '·e'));
 
 export const CHAOS = {
   inverse: ['Le monde à l’envers', 'Celui qui gagne le vote perd une vie. Comme dans la vraie vie.'],
@@ -89,6 +89,18 @@ Tu as vendu le chien de ton coloc sur Leboncoin. L’excuse ?|Il a cinq étoiles
 Tu tombes sur ton psy en boîte. Il pleure. L’excuse ?|C’est pas moi, cette fois.|Je lui ai raconté ma semaine.|Il voulait mon avis.|C’est 70 euros, pour lui aussi.|On s’en reparle jeudi.
 On t’entend dire du mal du marié au micro ouvert. L’excuse ?|C’était mon discours.|Je m’échauffais.|Dites-le-lui avant la mairie, alors.|J’ai pas cité de nom. Si ?|Tout le monde hochait la tête.
 Tu te fais prendre à parler seul depuis vingt minutes. L’excuse ?|C’est les seuls qui répondent.|J’étais en appel. Avec moi.|Je prépare mon procès.|On était d’accord, pourtant.|Ne le dites pas à l’autre.
+Tu demandes le divorce pendant le discours des mariés. Tu es le marié. L’excuse ?|J’ai écouté le discours.|Il y avait un micro, j’en ai profité.|On garde le buffet, hein.|Mieux vaut avant le dessert.|J’ai lu les conditions générales.
+Tu ris au nez de quelqu’un qui te dit « je t’aime ». L’excuse ?|J’ai cru à une caméra cachée.|C’est la première fois, je connais pas la règle.|Pardon. Tu peux la refaire ?|J’ai un rire de détresse.|On était pas en train de se quitter ?
+Tu arrives au baptême avec une couronne mortuaire. L’excuse ?|Le fleuriste faisait un lot.|Ça servira.|J’ai pas lu le carton jusqu’au bout.|Je suis en avance.|C’est les mêmes invités, en général.
+La caméra du voisin t’a filmé dans sa poubelle. L’excuse ?|Je vérifie qu’il trie.|Il jette des trucs bien.|C’est ma lettre, elle est encore collée.|Il m’a pas répondu par message.|C’est pas moi. C’est lui, plus jeune.
+Ton fils demande pourquoi il s’appelle comme ton ex. L’excuse ?|C’est une coïncidence, Jessica.|Ta mère sait pas, on garde ça.|C’était un beau prénom, et une belle époque.|J’avais déjà le tatouage.|Pose-moi la question à 18 ans.
+Tu as noté tes potes sur 10, le fichier a fuité. L’excuse ?|C’est sur 20.|C’était provisoire.|J’ai arrondi au-dessus.|Vous avez vu ma note à moi ?|Le deuxième onglet est pire.
+Tu t’es endormi pendant l’accouchement. L’excuse ?|J’ai eu une journée, moi aussi.|On m’a dit de respirer, j’ai respiré.|Je gardais des forces pour les photos.|C’était long, comme intro.|J’ai raté quoi ?
+Ton ex rentre de vacances. Tu vis chez lui depuis. L’excuse ?|Je finissais la série.|J’arrose les plantes. Il y en a pas.|J’ai pas vu l’heure. Ni le trimestre.|C’est toi qui es en visite.|Je paye en présence.
+Tu as gardé l’argent de la cagnotte du collègue mort. L’excuse ?|Il aurait dit « garde ».|Les frais de dossier, c’est énorme.|J’ai acheté un truc en sa mémoire. Une télé.|Personne n’avait dit pour qui.|Je suis très touché aussi.
+Tu fais semblant de pas reconnaître ta mère dans la rue. L’excuse ?|J’étais avec des gens.|Elle fait pareil.|J’ai cru que c’était toi, mais en mieux.|Je t’ai liké, ça compte.|Je suis en vacances.
+Le serrurier t’ouvre. C’est pas chez toi. L’excuse ?|Je trouvais la déco bizarre.|Au point où on en est.|Chut, ils dorment.|C’est un projet.|Vous prenez la carte ?
+Tu as répondu « ok » à un message de rupture de quatre pages. L’excuse ?|J’ai mis un point, d’habitude.|J’étais au volant.|C’était un « ok » très triste.|J’attends la version audio.|Il y avait une question ?
 `.trim().split('\n').map((l) => { const [t, ...r] = l.split('|'); return { t, r }; });
 
 // question | fin ({G} gagne, {P} perd)
@@ -115,6 +127,18 @@ La maison brûle. Qui en ressort bien ?|{G} : assuré depuis hier, quelle chance
 Interrogés par la mafia. Qui repart ?|{G} : a un poste, maintenant. {P} : fait partie du nouveau parking.
 Perdus en forêt. Qui retrouve la route ?|{G} : est arrivé seul et a mis du temps à le signaler. {P} : on a gardé une chaise.
 L’IA décide qui est utile. Qui reste ?|{G} : lui dit « merci » depuis le début. {P} : converti en batterie.
+Un clown sous le lit. Qui dort quand même ?|{G} : lui a donné un oreiller. {P} : dort chez ses parents, à vie.
+Le virus transforme les gens en version honnête d’eux-mêmes. Qui garde ses potes ?|{G} : n’a vu aucune différence. {P} : a parlé à table.
+Interrogatoire de dix heures. Qui craque ?|{G} : a fait pleurer l’inspecteur sur son enfance. {P} : a avoué un truc de 2009.
+Escape game, la porte est vraiment bloquée. Qui sort ?|{G} : a quitté l’équipe dès le premier cadenas. {P} : est devenu un indice.
+Votre bus tombe du pont. Qui remonte ?|{G} : descendait à l’arrêt d’avant. {P} : avait validé son ticket, au moins.
+Le jugement dernier. Qui passe ?|{G} : connaissait quelqu’un à l’entrée. {P} : on lui a projeté son historique.
+Réunion d’anciens élèves. Qui en sort intact ?|{G} : personne se souvient de rien, coup de bol. {P} : tout le monde se souvient.
+Un vampire. Qui tient jusqu’au matin ?|{G} : trop d’antidépresseurs, il a recraché. {P} : l’a invité à entrer, par politesse.
+Une nuit à la morgue. Qui la passe tranquille ?|{G} : meilleure ambiance qu’au bureau. {P} : on l’a rangé avec les autres.
+Le dernier hélico décolle. Qui est dedans ?|{G} : a dit « il arrive, attendez pas ». {P} : faisait demi-tour pour aider.
+Un an dans une station spatiale à deux. Qui rentre ?|{G} : a coché « incident technique ». {P} : en orbite, mais apaisé.
+Le tueur laisse le choix. Qui repart ?|{G} : a proposé {P} avant la fin de la phrase. {P} : allait se proposer, par gentillesse.
 `.trim().split('\n').map((l) => { const [t, f] = l.split('|'); return { t, f }; });
 
 // v ou f | affirmation | explication
@@ -192,7 +216,17 @@ Faites semblant d’aller bien. Le moins crédible gagne.
 Appelez vos parents pour leur dire ce que vous avez fait. En mime.
 Votre pire phrase d’accroche. Celle qui finit en main courante gagne.
 Lisez les droits de l’autre. Puis ses torts.
-Prononcez les derniers mots d’une appli de rencontre.`.split('\n');
+Prononcez les derniers mots d’une appli de rencontre.
+Annoncez que vous êtes enceint d’un inconnu. Dans un pot de départ.
+Jouez le médecin qui a oublié le nom du patient. Et le reste.
+Lisez le testament de l’autre. Il laisse beaucoup de dettes.
+Faites la voix off de la reconstitution. L’autre mime.
+Vendez votre pire ex comme un appartement.
+Dites « je suis pas énervé » de la façon la plus inquiétante.
+Présentez l’autre à vos parents. Vous avez honte.
+Faites le discours du pote bourré qui sait des choses.
+Répondez à un entretien d’embauche avec une honnêteté totale.
+Faites l’hôtesse qui annonce que le pilote est parti.`.split('\n');
 
 export const DESSINS = `Ta vie sentimentale
 L’adversaire dans dix ans
@@ -219,7 +253,17 @@ Le fantôme d’un forfait salle de sport
 Un chat qui sait tout
 Dieu qui lit tes messages
 Le groupe sans toi
-Un clown à un enterrement`.split('\n');
+Un clown à un enterrement
+Le doudou qui a tout vu
+Une réunion qui aurait pu être un silence
+L’adversaire avant le café
+Un couple qui tient pour le chien
+La photo de permis de l’adversaire
+Un anniversaire surprise raté
+Le moment où tout a basculé
+Un fantôme en arrêt maladie
+Ta retraite
+Une licorne en CDD`.split('\n');
 export const PATATES = `Des phrases qu’on dit au lit et à un enterrement
 Des red flags
 Des raisons d’être recherché par la police
@@ -247,7 +291,17 @@ Des trucs qu’on fait quand on est seul
 Des épisodes de « Faites entrer l’accusé »
 Des choses qu’on ne dit pas à sa mère
 Des cadeaux qui veulent dire « je m’en fous »
-Des trucs qui finissent en dépôt de plainte`.split('\n');
+Des trucs qui finissent en dépôt de plainte
+Des trucs à crier à un mariage pour l’arrêter
+Des surnoms qu’on donne à son ex
+Des motifs de divorce
+Des choses qu’on dit avant une bêtise
+Des titres de podcast insupportable
+Des trucs qu’on trouve dans une cave verrouillée
+Des phrases de patron qui va te virer
+Des raisons de changer de pays ce soir
+Des derniers mots ridicules
+Des compliments qui n’en sont pas`.split('\n');
 export const GUEULES = `Crie comme si t’avais vu ton relevé de compte.
 Engueule quelqu’un qui a mis « vu ».
 Hurle ta démission.
@@ -261,7 +315,12 @@ Réponds enfin à ta belle-famille.
 Crie « objection » sans savoir pourquoi.
 Annonce ton célibat à tout l’immeuble.
 Crie comme quelqu’un qui a dit « ça va » toute l’année.
-Le cri de la dernière personne en vie.`.split('\n');
+Le cri de la dernière personne en vie.
+Crie « j’accepte » comme si c’était un piège.
+Fais le cri du gars qui a envoyé le message à la mauvaise personne.
+Appelle au secours, mais sans déranger.
+Hurle ton code de carte. Un faux, réfléchis.
+Annonce la mort du Wi-Fi à la famille.`.split('\n');
 export const LEURRES = ['TARTE !', 'TIROIR !', 'TIRELIRE !', 'TITI !', 'TIBIA !', 'TRIPE !', 'PIRE !', 'TIREZ-VOUS !', 'TIÈDE !', 'CIRE !', 'TIRAMISU !', 'SATIRE !'];
 /** Missions secrètes : à réussir en douce pendant la soirée. */
 export const MISSIONS = `Fais dire « je suis désolé » à quelqu’un qui n’a rien fait.
@@ -285,7 +344,14 @@ Fais répéter la même phrase trois fois à quelqu’un.
 Fais avouer un truc gênant à quelqu’un.
 Fais regarder le plafond à trois personnes.
 Prends une photo de groupe sans prévenir une personne qu’elle n’est pas dessus.
-Commence une phrase par « sans jugement » et juge.`.split('\n');
+Commence une phrase par « sans jugement » et juge.
+Remercie quelqu’un « pour l’autre fois », sans jamais préciser.
+Fais dire « pourquoi tu me regardes comme ça ? » à quelqu’un.
+Dis « on en parle après » à quelqu’un. N’en reparle jamais.
+Fais trinquer tout le monde à quelqu’un qui n’existe pas.
+Demande à quelqu’un « t’as pas eu mon message ? ». Il n’y a pas de message.
+Raconte une anecdote de quelqu’un d’autre comme si c’était la tienne.
+Félicite quelqu’un pour un truc qu’il n’a pas fait.`.split('\n');
 /** Flash info : défi éclair pour toute la table. [consigne, pièces] */
 export const COURSES = [
   ['Le dernier à lever les mains en l’air, comme à une descente de police, perd 1 pièce.', -1], ['Le premier à montrer un message laissé en « vu » gagne 2 pièces.', 2],
@@ -293,6 +359,8 @@ export const COURSES = [
   ['Le dernier à s’allonger, mains croisées comme au funérarium, perd 1 pièce.', -1], ['Le premier à faire un compliment sans avoir l’air de mentir gagne 2 pièces.', 2],
   ['Le dernier à regarder son téléphone pour éviter la conversation perd 1 pièce.', -1], ['Le premier à annoncer son nombre de mails non lus gagne 2 pièces.', 2],
   ['Le dernier à faire semblant de pleurer perd 1 pièce.', -1], ['Le premier à quitter la pièce sans dire au revoir gagne 2 pièces.', 2],
+  ['Le dernier à désigner un coupable perd 1 pièce.', -1], ['Le premier à dire le prénom d’un ex de quelqu’un ici gagne 2 pièces.', 2],
+  ['Le dernier à se cacher derrière quelqu’un perd 1 pièce.', -1], ['Le premier à avouer un truc, n’importe quoi, gagne 2 pièces.', 2],
 ];
 
 export const GAGES = {
@@ -305,7 +373,10 @@ Chaque fois qu’on te parle, réponds d’abord « sans mon avocat ? ». Dix mi
 Fais un discours de remerciements pour un prix que tu n’as pas eu.
 Lis ton dernier message envoyé comme au journal de 20 h.
 Tu ne dis plus « oui » ni « non » pendant cinq minutes.
-Commente tout ce que tu fais avec une voix de documentaire. Cinq minutes.`.split('\n'),
+Commente tout ce que tu fais avec une voix de documentaire. Cinq minutes.
+Raconte ta journée comme si tu témoignais sous protection.
+Termine toutes tes phrases par « Votre Honneur ». Dix minutes.
+Demande la permission de t’asseoir jusqu’à la prochaine partie.`.split('\n'),
   crade: `Montre la pire photo de toi dans ton téléphone.
 Lis à voix haute ta dernière recherche internet. Ou avoue pire.
 Laisse le groupe écrire ta bio Tinder. Tu la lis à voix haute.
@@ -317,7 +388,10 @@ Dis combien tu as sur ton compte. Ou fais dix pompes de pauvre.
 Raconte le pire mensonge de ton CV.
 Chaque joueur te dit un défaut. Tu réponds seulement « c’est noté ».
 Montre la dernière photo que tu as prise. Assume.
-Avoue un truc que tu as fait et mis sur le dos d’un autre.`.split('\n'),
+Avoue un truc que tu as fait et mis sur le dos d’un autre.
+Lis la dernière dispute de ton téléphone. En jouant les deux rôles.
+Donne le nom de la personne ici à qui tu ne prêterais pas 20 euros.
+Montre la dernière photo de toi que tu as supprimée. Oui, la corbeille.`.split('\n'),
   chaud: `Raconte ton pire râteau, sans rien cacher.
 Donne une note sur dix à ta vie sexuelle. Le groupe peut demander un justificatif.
 Lis ton dernier message envoyé avec une voix sensuelle.
@@ -329,5 +403,8 @@ Raconte la rupture où c’était clairement ta faute.
 Révèle la chose la plus bizarre qui t’a déjà excité.
 Fais une déclaration d’amour au frigo. Il a plus de répondant que tes ex.
 Dis à quel ex tu répondrais encore ce soir. Initiales acceptées.
-Envoie « Tu me manques » à un contact choisi par le groupe. Tu as le droit de refuser et d’avouer un secret.`.split('\n'),
+Envoie « Tu me manques » à un contact choisi par le groupe. Tu as le droit de refuser et d’avouer un secret.
+Raconte le pire mensonge que tu as dit à un premier rendez-vous.
+Décris ton dernier date comme un rapport de police.
+Imite ta pire tête au lit. Une seconde, pas plus, on dîne.`.split('\n'),
 };
