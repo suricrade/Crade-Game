@@ -28,7 +28,7 @@ const parVote = () => EPREUVES[type()].vote;
 /** Version courte pour l'arène : « Masterclass + 2 titres ». */
 const surnomCourt = (c) => { const n = c.titres.length; return c.pouvoir ? POUVOIRS[c.pouvoir][0] : c.cadre === 'normal' ? (n > 1 ? `${n} titres` : n ? nomTitre(c, c.titres[0].id) : '') : CADRES[c.cadre] + (n ? ` + ${n} titre${n > 1 ? 's' : ''}` : ''); };
 const surnom = (c) => [c.cadre !== 'normal' && CADRES[c.cadre], ...c.titres.map((t) => nomTitre(c, t.id))].filter(Boolean);
-const effet = (t) => (s.duel && !parVote() ? EPREUVES[type()].avance : t.type === 'attaque' ? '+1 voix' : '-1 voix adverse');
+const effet = (t) => (s.duel?.ep && !parVote() ? EPREUVES[type()].avance : t.type === 'attaque' ? '+1 voix' : '-1 voix adverse');
 
 /** Recopie dans la collection (ou la carrière du personnage) ce que les cartes ont vécu. */
 async function garder(...ids) {
@@ -319,12 +319,12 @@ function coups(l) {
 function coupsTordus(cid, tq = []) {
   const d = s.duel, j = M.joueur(s, proprio(cid)), P = REGLAGES.pieces, prets = d.tech[cid] || d.renfort?.includes(cid) ? [] : M.pretables(s, cid);
   const vivant = () => s.phase === 'vote' && s.duel === d;
-  const acheter = (quoi, titre, texte, possible) => el('button.article' + (j.pieces >= P[quoi] && possible ? '' : '.cher'), { type: 'button', onclick: () => { if (!vivant() || !M.coupTordu(s, cid, quoi)) return; p.fermer(); son('piece'); if (quoi !== 'relancer') d.info = `${toi(j.id) ? 'Tu as' : `${j.nom} a`} ${quoi === 'soin' ? 'récupéré une vie' : 'acheté une voix'}`; peindre(); } }, el('b', {}, titre), el('span', {}, texte), el('i.sous', {}, P[quoi]));
+  const acheter = (quoi, titre, texte, possible) => el('button.article' + (j.pieces >= P[quoi] && possible ? '' : '.cher'), { type: 'button', onclick: () => { if (!vivant() || !M.coupTordu(s, cid, quoi)) return; p.fermer(); son('piece'); if (quoi === 'relancer') armees = {}; else d.info = `${toi(j.id) ? 'Tu as' : `${j.nom} a`} ${quoi === 'soin' ? 'récupéré une vie' : 'acheté une voix'}`; peindre(); } }, el('b', {}, titre), el('span', {}, texte), el('i.sous', {}, P[quoi]));
   const p = panneau(ecran, `${tq.length ? `Le coup de ${s.cartes[cid].nom}` : 'Coups tordus'}. ${j.pieces} pièce${j.pieces > 1 ? 's' : ''}`,
     tq.map(({ t, de }) => technique(t, { sous: effet(t), onclick: () => { armees[cid] = { t, de }; son('touche'); p.fermer(); peindre(); } })),
     acheter('relancer', 'Changer d’arme', 'Tu en choisis une autre.', true), acheter('potdevin', 'Pot-de-vin', parVote() ? '+1 voix pour toi à ce vote.' : 'Seulement quand on vote.', parVote() && !d.pot[cid]), acheter('soin', 'Se recoudre', d.soin[cid] ? 'Déjà fait dans ce duel.' : 'Récupère une vie.', !d.soin[cid] && d.vies[cid] < d.max[cid]),
     prets.length > 0 && el('button.article', { type: 'button', onclick: () => demanderRenfort(cid, prets, p) }, el('b', {}, 'Demander un renfort'), el('span', {}, 'Emprunter la technique d’un autre joueur.'), el('i.sous', {}, 0)),
-    M.peutChanger(s, cid) && el('button.article', { type: 'button', onclick: () => { if (!vivant()) return; M.changerQuestion(s, cid); p.fermer(); peindre(); } }, el('b', {}, 'Privilège d’invaincu'), el('span', {}, 'Change d’arme gratuitement.'), el('i.sous', {}, 0)),
+    M.peutChanger(s, cid) && el('button.article', { type: 'button', onclick: () => { if (!vivant()) return; M.changerQuestion(s, cid); armees = {}; p.fermer(); peindre(); } }, el('b', {}, 'Privilège d’invaincu'), el('span', {}, 'Change d’arme gratuitement.'), el('i.sous', {}, 0)),
     el('p.doux', {}, 'Tu gagnes une pièce à chaque manche gagnée, et à chaque vote pour le gagnant.'), bouton('gris.centre', 'Fermer', () => p.fermer()));
 }
 function demanderRenfort(cid, tous, p) {
