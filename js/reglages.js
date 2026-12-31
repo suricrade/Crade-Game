@@ -20,10 +20,10 @@ export const REGLAGES = {
     potes: ['plus', 'excuse', 'survie', 'defi', 'dessin', 'gueule', 'patate', 'degaine', 'baston', 'marteau', 'jauge', 'mytho'],
     deux: ['defi', 'gueule', 'patate', 'degaine', 'baston', 'marteau', 'jauge', 'mytho'],
     bots: ['plus', 'excuse', 'survie'], repos: 4 }, // repos : une épreuve jouée revient après 4 autres
-  entrees: { perso: 2600, versus: 1500 }, // durée des entrées en scène (une touche passe)
+  entrees: { court: 1500, perso: 2600, versus: 1500 }, // durée des entrées en scène (une touche passe)
   fantomes: { retour: 6 }, // pièces pour ressusciter une carte, une fois par partie
   missions: { gain: 2 }, prime: 3, reflexionBot: 900, flashTous: 2, // pièces : mission secrète réussie, tête mise à prix ; un flash info tous les 2 duels
-  dessin: { secondes: 25 }, patate: { secondes: 20 }, gueule: { secondes: 3 },
+  dessin: { secondes: 25 }, patate: { secondes: 20 }, gueule: { secondes: 3 }, mytho: { secondes: 10 },
   pieces: { depart: 1, relancer: 1, potdevin: 2, soin: 3, chaos: 2 }, // une pièce par manche gagnée ou par vote pour le gagnant
   mini: { secondes: 7, tapotages: 26 }, // la branlée : durée, écart de tapes pour gagner tout de suite
   vol: { parPartie: 1 }, // PROVISOIRE

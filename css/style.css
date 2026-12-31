@@ -589,7 +589,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 @keyframes claque{from{transform:scale(3.4) rotate(-9deg);opacity:0}}
 .versus .moitie{position:absolute;inset:0}.versus .g{clip-path:polygon(0 0,100% 0,100% 38%,0 62%);background:var(--vif)}.versus .d{clip-path:polygon(0 62.600%,100% 38.600%,100% 100%,0 100%)}
 .versus .star{inset:0}.versus .g .star{bottom:40%}.versus .d .star{top:40%}
-.versus .moitie>b{position:absolute;z-index:2;font:400 min(11vw,46px)/1 Titre,Impact,sans-serif;-webkit-text-stroke:6px #070808;paint-order:stroke;max-width:74%}.versus .g>b{left:16px;top:26px;text-align:left}.versus .d>b{right:16px;bottom:34px;text-align:right}
+.versus .moitie>b{position:absolute;z-index:2;font:400 min(calc(120vw/var(--n)),52px)/.95 Titre,Impact,sans-serif;-webkit-text-stroke:6px #070808;paint-order:stroke;max-width:74%;overflow-wrap:anywhere}.versus .moitie>b small{display:block;font:400 20px/1.2 var(--gras);-webkit-text-stroke:4px #070808}.versus .g>b{left:16px;top:26px;text-align:left}.versus .d>b{right:16px;bottom:34px;text-align:right}
 .vs{position:absolute;inset:0;display:grid;place-items:center;font:400 170px/1 Titre,Impact,sans-serif;-webkit-text-stroke:10px #070808;paint-order:stroke;transform:rotate(-8deg)}
 .entre .versus .g{animation:deGauche .28s cubic-bezier(.2,1.2,.4,1)}.entre .versus .d{animation:deDroite .28s cubic-bezier(.2,1.2,.4,1)}.entre .vs{animation:claque .3s .22s cubic-bezier(.3,0,.2,1) backwards}
 /* Flash info */
@@ -634,3 +634,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 @media(prefers-reduced-motion:reduce){.vitesse,.projo{display:none}}
 .sans-photo.alter .carte-nom{text-shadow:0 0 6px #070808,0 0 3px #070808;color:#fff}.sans-photo.alter-possede .carte-nom,.sans-photo.alter-lundi.fond2 .carte-nom{color:#0a0a0a;text-shadow:none}
 @media(max-height:600px){#arene[data-vue=vote]:has(.scrutin.serre) .coin{width:10.500vh}#arene[data-vue=vote]:has(.bulles) .piste{padding-block:4px 10px}.bulles .bulle{font-size:13.500px;padding:7px 9px;margin-top:4px}.arbitre:has(.scrutin){gap:5px}}
+.annonce .suite{font:400 22px/1.1 var(--gras);background:var(--vif);padding:3px 12px 5px;transform:rotate(1.500deg);margin-top:-2px}.annonce .bulle{overflow-wrap:anywhere;max-width:100%}
+.scene .annonce h1{text-wrap:balance}.barrage{font:400 64px/.9 Titre,Impact,sans-serif;text-align:center;animation:claque .35s cubic-bezier(.2,1.5,.4,1)}
+.arme .fort{position:absolute;right:6px;top:4px;font-size:12px;font-style:normal;color:#fff}.arme.prise .fort{color:var(--vif)}
+@media(max-height:700px){.annonce .suite{font-size:18px}.barrage{font-size:48px}}@media(max-height:600px){#arene[data-vue=roue] .sous-carte{display:none}}
+.scene.droite{transform:none;animation:none}.scene .annonce h1{font-size:min(calc(145vw/var(--n)),84px)}@media(max-height:700px){.scene .annonce h1{font-size:min(calc(130vw/var(--n)),60px)}}
+.annonce .suite{display:block;color:#fff}

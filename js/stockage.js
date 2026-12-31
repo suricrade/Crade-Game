@@ -12,8 +12,14 @@ export const lireProfil = () => (profil ??= lire(CLE));
 export function ecrireProfil(p) { const ok = ecrire(CLE, p); if (ok) profil = p; return ok; }
 
 /* Partie en cours */
-export const lirePartie = () => { const s = lire('crade.partie'); return s?.v === 3 ? s : null; }; // ancienne version : on repart de zéro
-export const ecrirePartie = (s) => ecrire('crade.partie', s);
+export const lirePartie = () => { const s = deplier(lire('crade.partie')); return s?.v === 4 ? s : null; }; // ancienne version : on repart de zéro
+export const ecrirePartie = (s) => ecrire('crade.partie', s && plier(s));
+/** Chaque photo n'est rangée qu'une fois : les alter ego partagent celle du joueur. */
+function plier(s) {
+  const photos = [], jeu = JSON.stringify(s, (_, v) => { if (typeof v !== 'string' || !v.startsWith('data:image')) return v; let i = photos.indexOf(v); if (i < 0) i = photos.push(v) - 1; return `photo:${i}`; });
+  return { v: s.v, photos, jeu };
+}
+function deplier(x) { try { return x?.jeu ? JSON.parse(x.jeu, (_, v) => (typeof v === 'string' && /^photo:\d+$/.test(v) ? x.photos[+v.slice(6)] : v)) : x; } catch { return null; } }
 
 /* Carrière des personnages des bots : cadres, titres et palmarès évoluent d'une partie à l'autre */
 let carrieres = null;

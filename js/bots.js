@@ -77,7 +77,7 @@ export function magouiller(s, cid) {
 export function resoudreSeul(s) {
   if (!s.duel.ep) M.choisirEpreuve(s, choisirEpreuve(s));
   const d = s.duel, q = M.question(s);
-  if (EPREUVES[d.ep.type].vote) return M.resoudre(s, Object.fromEntries(M.votants(s).map((j) => [j.id, voter(s)])));
+  if (EPREUVES[d.ep.type].vote) { M.resoudre(s, Object.fromEntries(M.votants(s).map((j) => [j.id, voter(s)]))); if (d.barrage) M.finirBarrage(s, hasard([d.a, d.b])); return; }
   const note = (c) => s.cartes[c].stats[q.stat] + Math.random() * 3;
   M.conclure(s, note(d.a) >= note(d.b) ? d.a : d.b, d.ep.type);
 }

@@ -32,6 +32,8 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 - [x] Plus de roue : l'attaqué choisit l'arme, puis le perdant de chaque manche. Stats choisies par style, égalités sans tirage
 - [x] Alter ego : la même tête bourrée, en rage, possédée…
 - [x] Nouvelles épreuves : La dégaine, Le gribouillis, La bombe (pendule), La gueulante (micro)
+- [x] Passage de l'agent critique (18 points) : votes sans triche, barrage à la dégaine en cas d'égalité, mini-jeux sans tirage caché, entrées qui racontent le vécu
+- [ ] À tester sur un vrai iPhone : micro, voix, dessin
 - [x] Missions secrètes, fantômes, flash info, chaos à acheter, une du journal à partager
 
 ## Étape 2 : cartes et collection

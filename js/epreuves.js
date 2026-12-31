@@ -3,11 +3,11 @@ export const EPREUVES = {
   plus: { nom: 'Le plus…', vote: true, stat: null, regle: 'Votez pour la carte qui correspond le mieux.' },
   excuse: { nom: 'L’excuse', vote: true, reel: true, stat: 'int', regle: 'Chaque carte se justifie. Votez pour la meilleure excuse.' },
   survie: { nom: 'La survie', vote: true, stat: 'res', regle: 'Votez pour la carte qui s’en sort.' },
-  defi: { nom: 'En vrai', vote: true, reel: true, stat: null, regle: 'Les deux joueurs le font pour de vrai. Les autres votent.' },
+  defi: { nom: 'En vrai', vote: true, reel: true, stat: null, regle: 'Les deux joueurs le font pour de vrai. Les autres votent, ou vous vous mettez d’accord.' },
   baston: { nom: 'La baston', stat: 'force', regle: 'Choisis ton coup en secret.', avance: 'gagne les égalités' },
   marteau: { nom: 'La branlée', stat: 'force', regle: 'Tape l’écran le plus vite possible.', avance: 'part avec de l’avance' },
   jauge: { nom: 'Pile au milieu', stat: 'int', regle: 'Arrête le curseur le plus près du centre.', avance: 'curseur plus lent' },
-  mytho: { nom: 'Le mytho', stat: 'int', regle: 'Vrai ou faux ? Le premier qui trouve gagne. Une erreur et c’est perdu.', avance: 'droit à une erreur' },
+  mytho: { nom: 'Le mytho', stat: 'int', regle: 'Vrai ou faux ? Répondez tous les deux. Si vous avez tous les deux bon, le plus rapide gagne.', avance: '2 secondes de moins au chrono' },
   degaine: { nom: 'La dégaine', stat: 'surn', regle: 'Tire quand tu lis « TIRE ! ». Pas avant.', avance: 'droit à un faux départ' },
   dessin: { nom: 'Le gribouillis', vote: true, reel: true, stat: null, regle: 'Chacun dessine en 25 secondes. Les autres votent pour le meilleur.' },
   patate: { nom: 'La bombe', stat: 'res', regle: 'Cite un truc de la liste, puis passe le téléphone. Ton chrono ne tourne que quand tu l’as.', avance: '4 secondes de plus' },
@@ -40,11 +40,11 @@ export const ALTERS = {
 export const PHRASES = ['Je suis pas là pour trier des lentilles.', 'Appelez vos mamans.', 'J’ai pas dormi, j’ai pas mangé, j’ai la dalle.', 'Range tes dents, j’arrive.', 'On m’a dit qu’il y avait des chips.', 'C’est moi le boss final.', 'Je vais te plier comme une chaise de camping.', 'Ce soir, c’est toi le dessert.', 'J’ai prévenu ta famille.', 'Même mon ombre a peur.', 'Tu sens ça ? C’est ta défaite.', 'Je fais ça pour l’amour du sale.'];
 
 export const CHAOS = {
-  inverse: ['Le monde à l’envers', 'Celui qui gagne la manche perd une vie. Cherchez pas.'],
+  inverse: ['Le monde à l’envers', 'Celui qui gagne le vote perd une vie. Cherchez pas.'],
   double: ['Double claque', 'Chaque manche perdue coûte 2 vies.'],
   vampire: ['Vampires', 'Le gagnant d’une manche récupère une vie. Ça s’arrête à la manche 5.'],
   subite: ['Mort subite', 'Une seule vie chacun. Ça va piquer.'],
-  bourre: ['Tournée générale', 'L’arbitre est bourré. L’écran aussi.'],
+  bourre: ['Tournée générale', 'L’écran tangue, et qui perd une manche boit un coup. De l’eau, ça marche.'],
 };
 export const POUVOIRS = {
   coriace: ['Peau dure', 'Une vie de plus.'], star: ['Chouchou du jury', '+1 voix à chaque vote.'], brute: ['Main lourde', 'Ses coups enlèvent 2 vies.'],

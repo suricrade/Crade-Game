@@ -18,7 +18,6 @@ export async function jouerMini(ecran, type, i, bas, haut) {
   eclabousser(G.zone, 30); son('coup'); await pause(type === 'mytho' ? 900 : 1100);
   const encore = jeu.la(); boite.remove(); return encore ? r : null;
 }
-const parHasard = (a, b, k) => { const x = a.stats[k] + Math.random(), y = b.stats[k] + Math.random(); return x > y ? a : b; };
 
 /* Tirer la corde en martelant l'écran */
 function marteau({ la, B, H, boite }) {
@@ -28,8 +27,8 @@ function marteau({ la, B, H, boite }) {
   const taper = (c) => { c.n++; c.pts += 1 + (c.humain ? (c.stats.force - 5) * .03 : 0); c.compteur.textContent = c.n; niveau(); };
   niveau();
   return () => new Promise((fin) => {
-    const debut = Date.now(), minuteurs = [];
-    const finir = () => { minuteurs.forEach(clearInterval); camps.forEach((c) => { c.zone.onpointerdown = null; }); const G = B.pts === H.pts ? parHasard(B, H, 'force') : B.pts > H.pts ? B : H, P = G === B ? H : B; fin({ gagnant: G.id, note: `${G.nom} : ${G.n} tapes. ${P.nom} : ${P.n}.${G.n <= P.n ? ' La force et la technique font la différence.' : ''}` }); };
+    let debut = Date.now(); const minuteurs = [];
+    const finir = () => { if (B.pts === H.pts && la()) { debut = Date.now() - (REGLAGES.mini.secondes - 1.5) * 1000; camps.forEach((c) => { c.dedans.querySelector('.camp-aide').textContent = 'Égalité, encore !'; }); return; } minuteurs.forEach(clearInterval); camps.forEach((c) => { c.zone.onpointerdown = null; }); const G = B.pts > H.pts ? B : H, P = G === B ? H : B; fin({ gagnant: G.id, note: `${G.nom} : ${G.n} tapes. ${P.nom} : ${P.n}.${G.n <= P.n ? ' La force et la technique font la différence.' : ''}` }); };
     for (const c of camps) {
       if (c.humain) c.zone.onpointerdown = (e) => { e.preventDefault(); taper(c); son('touche'); };
       else { const rythme = 4.4 + c.stats.force * .24 + Math.random() * 1.2; minuteurs.push(setInterval(() => taper(c), 1000 / rythme)); }
@@ -43,12 +42,12 @@ function jauge({ la, B, H }) {
   const camps = [B, H];
   for (const c of camps) { c.curseur = el('i', {}); c.dedans.append(el('.jauge-tir', {}, c.curseur), c.aide = el('span.camp-aide', {}, c.humain ? 'Touche pour arrêter' : `Intelligence ${c.stats.int}`)); }
   return () => new Promise((fin) => {
-    const debut = performance.now(); let finie = false;
+    let debut = performance.now(), finie = false; const allure = .95 + Math.random() * .3, phase = Math.random(); // les mêmes pour les deux
     const poser = (c, x) => { c.x = x; c.curseur.style.left = x * 100 + '%'; };
     const ecart = (c) => Math.round(Math.abs(c.x - .5) * 200);
     const arreter = (c) => { if (c.fixe) return; c.fixe = true; c.curseur.classList.add('fixe'); c.aide.textContent = ecart(c) < 4 ? 'Parfait !' : `Raté de ${ecart(c)} %`; son('coup'); };
     for (const c of camps) {
-      c.vitesse = (.95 + Math.random() * .3) * (c.avance ? .6 : 1) * (1 - (c.stats.int - 5) * .035); c.phase = Math.random();
+      c.vitesse = allure * (c.avance ? .6 : 1) * (1 - (c.stats.int - 5) * .035); c.phase = phase;
       if (c.humain) c.zone.onpointerdown = (e) => { e.preventDefault(); arreter(c); };
       else { c.quand = 1200 + Math.random() * 1800; c.cible = Math.min(.98, Math.max(.02, .5 + (Math.random() - .5) * (.62 - c.stats.int * .045))); }
     }
@@ -59,35 +58,40 @@ function jauge({ la, B, H }) {
         if (!c.humain && t - debut > c.quand && Math.abs(c.x - c.cible) < .05) { poser(c, c.cible); arreter(c); }
         else if (t - debut > 9000) arreter(c);
       }
-      if (!la() || camps.every((c) => c.fixe)) { finie = true; const b = ecart(B), h = ecart(H), G = b === h ? parHasard(B, H, 'int') : b < h ? B : H, P = G === B ? H : B; setTimeout(() => fin({ gagnant: G.id, note: `Écart avec le centre. ${G.nom} : ${ecart(G)} %. ${P.nom} : ${ecart(P)} %.` }), 500); return; }
+      if (!la() || camps.every((c) => c.fixe)) { const b = ecart(B), h = ecart(H); if (b === h && la()) { son('faux'); camps.forEach((c) => { c.aide.textContent = 'Égalité, encore !'; }); setTimeout(() => { debut = performance.now(); camps.forEach((c) => { c.fixe = false; c.curseur.classList.remove('fixe'); }); requestAnimationFrame(image); }, 900); return; } finie = true; const G = b < h ? B : H, P = G === B ? H : B; setTimeout(() => fin({ gagnant: G.id, note: `Écart avec le centre. ${G.nom} : ${ecart(G)} %. ${P.nom} : ${ecart(P)} %.` }), 500); return; }
       requestAnimationFrame(image);
     };
     requestAnimationFrame(image);
   });
 }
 
-/* Vrai ou faux */
+/* Vrai ou faux : chacun répond en secret, puis on compare */
 function mytho({ la, B, H, i }) {
-  const m = MYTHOS[i], camps = [B, H];
+  const camps = [B, H];
   for (const c of camps) c.dedans.append(c.texte = el('p.affirmation', {}, ''), c.boutons = el('.vraifaux', { hidden: true }));
   return () => new Promise((fin) => {
-    let fini = false; const minuteurs = [];
-    const finir = (G, note) => { if (fini) return; fini = true; minuteurs.forEach(clearTimeout); clearInterval(veille); camps.forEach((c) => { c.boutons.inert = true; }); setTimeout(() => fin({ gagnant: G.id, note, fait: m.e }), 500); };
-    const veille = setInterval(() => { if (!la()) finir(B, ''); }, 300);
-    const repondre = (c, v) => {
-      if (fini) return; const autre = c === B ? H : B;
-      c.boutons.replaceChildren(el('b.reponse', {}, v ? 'Vrai' : 'Faux'));
-      if (v === m.v) return finir(c, `${c.nom} a trouvé en premier.`);
-      son('faux');
-      if (c.avance && !c.pardon) { c.pardon = true; c.boutons.replaceChildren(el('b.reponse', {}, 'Raté. Seconde chance…')); minuteurs.push(setTimeout(() => proposer(c), 2000)); return; }
-      finir(autre, `${c.nom} : mauvaise réponse.`);
+    let n = i, m, debut, minuteurs = [], fini = false;
+    const veille = setInterval(() => { if (!la()) { clearInterval(veille); minuteurs.forEach(clearTimeout); fin({ gagnant: B.id }); } }, 300);
+    const note = (c) => (c.rep === m.v ? c.temps : null);
+    const juger = () => {
+      if (fini) return; fini = true; minuteurs.forEach(clearTimeout); minuteurs = [];
+      for (const c of camps) c.boutons.replaceChildren(el('b.reponse', {}, c.rep == null ? 'Rien dit' : `${c.rep ? 'Vrai' : 'Faux'} : ${c.rep === m.v ? 'bien vu' : 'raté'}`));
+      const b = note(B), h = note(H);
+      if (b === h) { son('faux'); setTimeout(() => { if (la()) { n = (n + 1) % MYTHOS.length; poser('Tous les deux à la rue. '); } }, 1700); return; }
+      clearInterval(veille); const G = h == null || (b != null && b < h) ? B : H, P = G === B ? H : B;
+      setTimeout(() => fin({ gagnant: G.id, note: P.rep === m.v ? `Deux bonnes réponses, ${G.nom} plus rapide.` : `${G.nom} a bon. ${P.nom} ${P.rep == null ? 'n’a rien dit' : 's’est fait avoir'}.`, fait: m.e }), 900);
     };
-    const proposer = (c) => { if (c.humain) c.boutons.replaceChildren(...[true, false].map((v) => el('button', { type: 'button', onpointerdown: (e) => { e.preventDefault(); repondre(c, v); }, onclick: () => repondre(c, v) }, v ? 'Vrai' : 'Faux'))); else c.boutons.replaceChildren(el('b.reponse', {}, 'réfléchit…')); };
-    for (const c of camps) {
-      c.texte.textContent = m.t; c.boutons.hidden = false; proposer(c);
-      if (!c.humain) minuteurs.push(setTimeout(() => repondre(c, Math.random() < .42 + c.stats.int * .045 ? m.v : !m.v), 2600 + m.t.length * 38 + Math.random() * 4200 - c.stats.int * 120));
+    const repondre = (c, v) => { if (fini || c.rep != null) return; c.rep = v; c.temps = performance.now() - debut - (c.avance ? 2000 : 0); c.boutons.replaceChildren(el('b.reponse', {}, 'C’est noté')); son('vote'); if (camps.every((x) => x.rep != null)) juger(); };
+    function poser(avant = '') {
+      m = MYTHOS[n]; fini = false; debut = performance.now();
+      for (const c of camps) {
+        c.rep = null; c.texte.textContent = avant + m.t; c.boutons.hidden = false;
+        c.boutons.replaceChildren(...(c.humain ? [true, false].map((v) => el('button', { type: 'button', onpointerdown: (e) => { e.preventDefault(); repondre(c, v); }, onclick: () => repondre(c, v) }, v ? 'Vrai' : 'Faux')) : [el('b.reponse', {}, 'réfléchit…')]));
+        if (!c.humain) minuteurs.push(setTimeout(() => repondre(c, Math.random() < .42 + c.stats.int * .045 ? m.v : !m.v), 2600 + m.t.length * 38 + Math.random() * 3000 - c.stats.int * 120));
+      }
+      minuteurs.push(setTimeout(juger, REGLAGES.mytho.secondes * 1000));
     }
-    minuteurs.push(setTimeout(() => finir(parHasard(B, H, 'int'), 'Personne n’a répondu : l’intelligence tranche.'), 25000));
+    poser();
   });
 }
 
@@ -96,7 +100,7 @@ function degaine({ la, B, H }) {
   const camps = [B, H];
   for (const c of camps) c.dedans.append(c.mot = el('b.signal', {}, '…'), c.aide = el('span.camp-aide', {}, c.humain ? 'Touche quand tu lis « TIRE ! »' : `Pouvoir ${c.stats.surn}`));
   return () => new Promise((fin) => {
-    let vrai = 0, fini = false, affiche = ''; const minuteurs = [], plus = (f, ms) => minuteurs.push(setTimeout(f, ms));
+    let vrai = 0, fini = false, affiche = '', minuteurs = []; const plus = (f, ms) => minuteurs.push(setTimeout(f, ms));
     const finir = (G, note) => { if (fini) return; fini = true; minuteurs.forEach(clearTimeout); clearInterval(veille); camps.forEach((c) => { c.zone.onpointerdown = null; }); setTimeout(() => fin({ gagnant: G.id, note }), 450); };
     const veille = setInterval(() => { if (!la()) finir(B, ''); }, 300);
     const tirer = (c) => {
@@ -108,13 +112,14 @@ function degaine({ la, B, H }) {
       c.temps = Math.max(1, Math.round(performance.now() - vrai)); c.aide.textContent = `${c.temps} ms`; son('tir'); eclabousser(c.zone, 18);
       if (!autre.temps) plus(juger, 130); // l'autre a une chance : le pouvoir surnaturel gratte quelques millisecondes
     };
-    const juger = () => { const t = (c) => (c.temps ? c.temps - c.stats.surn * 10 : 1e6), G = t(B) === t(H) ? parHasard(B, H, 'surn') : t(B) < t(H) ? B : H, P = G === B ? H : B; finir(G, `${G.nom} : ${G.temps} ms. ${P.nom} : ${P.temps ? P.temps + ' ms' : 'encore en train de réfléchir'}.${P.temps && P.temps <= G.temps ? ' Le pouvoir surnaturel fait la différence.' : ''}`); };
+    const encore = (mot) => { minuteurs.forEach(clearTimeout); minuteurs = []; vrai = 0; for (const c of camps) { c.temps = 0; c.aide.textContent = mot; } dire('…'); plus(partir, 1200); };
+    const juger = () => { const t = (c) => (c.temps ? c.temps - c.stats.surn * 10 : 1e6); if (t(B) === t(H)) return encore('Pile en même temps, encore !'); const G = t(B) < t(H) ? B : H, P = G === B ? H : B; finir(G, `${G.nom} : ${G.temps} ms. ${P.nom} : ${P.temps ? P.temps + ' ms' : 'encore en train de réfléchir'}.${P.temps && P.temps <= G.temps ? ' Le pouvoir surnaturel fait la différence.' : ''}`); };
     for (const c of camps) if (c.humain) c.zone.onpointerdown = (e) => { e.preventDefault(); tirer(c); };
     const dire = (t, feu) => { affiche = t; for (const c of camps) { c.mot.textContent = t; c.mot.classList.toggle('feu', !!feu); c.mot.classList.remove('saute'); void c.mot.offsetWidth; c.mot.classList.add('saute'); } };
-    let quand = 700 + Math.random() * 900; const leurres = [...LEURRES].sort(() => Math.random() - .5).slice(0, 1 + Math.floor(Math.random() * 4));
+    const partir = () => { let quand = 700 + Math.random() * 900; const leurres = [...LEURRES].sort(() => Math.random() - .5).slice(0, 1 + Math.floor(Math.random() * 4));
     for (const l of leurres) { plus(() => { dire(l); son('leurre'); for (const c of camps) if (!c.humain && Math.random() < .05) plus(() => tirer(c), 260); }, quand); quand += 700 + Math.random() * 1100; }
     plus(() => { dire('TIRE !', true); vrai = performance.now(); son('go'); for (const c of camps) if (!c.humain) plus(() => tirer(c), 560 - c.stats.surn * 20 + Math.random() * 260 - (c.avance ? 40 : 0)); }, quand);
-    plus(() => finir(parHasard(B, H, 'surn'), 'Personne n’a tiré. Le pouvoir surnaturel tranche.'), quand + 5000);
+    plus(() => encore('Personne ? On recommence.'), quand + 4000); }; partir();
   });
 }
 
@@ -144,7 +149,7 @@ export async function ouvrirMicro() {
   try {
     audio = new (window.AudioContext ?? window.webkitAudioContext)(); const flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     await audio.resume(); const oreille = audio.createAnalyser(); oreille.fftSize = 1024; audio.createMediaStreamSource(flux).connect(oreille); const d = new Uint8Array(1024);
-    return { niveau: () => { oreille.getByteTimeDomainData(d); let t = 0; for (const x of d) t += ((x - 128) / 128) ** 2; return Math.max(0, Math.min(100, (20 * Math.log10(Math.sqrt(t / 1024) + 1e-5) + 48) * 2.2)); }, fermer: () => { flux.getTracks().forEach((x) => x.stop()); audio.close().catch(() => {}); } };
+    return { niveau: () => { oreille.getByteTimeDomainData(d); let t = 0; for (const x of d) t += ((x - 128) / 128) ** 2; return Math.max(0, Math.min(100, (20 * Math.log10(Math.sqrt(t / 1024) + 1e-5) + 50) * 2)); }, fermer: () => { flux.getTracks().forEach((x) => x.stop()); audio.close().catch(() => {}); } };
   } catch { audio?.close().catch(() => {}); return null; }
 }
 export async function jouerGueule(ecran, i, A, Z, micro) {
@@ -159,11 +164,11 @@ export async function jouerGueule(ecran, i, A, Z, micro) {
       const debut = Date.now(), notes = []; await pause(80);
       while (la() && Date.now() - debut < REGLAGES.gueule.secondes * 1000) { const n = micro.niveau(); notes.push(n); chiffre.textContent = Math.round(n); barre.firstChild.style.transform = `scaleY(${n / 100})`; boite.style.setProperty('--cri', n / 100); await pause(33); }
       if (!la()) return null; notes.sort((x, y) => y - x); const haut = notes.slice(0, Math.max(1, Math.floor(notes.length / 3)));
-      c.score = Math.round(haut.reduce((t, x) => t + x, 0) / haut.length) + (c.avance ? 8 : 0); chiffre.textContent = c.score; conseil.textContent = c.avance ? 'avec le coup de pouce' : ''; boite.style.setProperty('--cri', 0); son('coup'); eclabousser(chiffre, c.score / 2); await pause(1300); if (!la()) return null;
+      c.brut = haut.reduce((t, x) => t + x, 0) / haut.length + (c.avance ? 8 : 0); c.score = Math.round(c.brut); chiffre.textContent = c.score; conseil.textContent = c.avance ? 'avec le coup de pouce' : ''; boite.style.setProperty('--cri', 0); son('coup'); eclabousser(chiffre, c.score / 2); await pause(1300); if (!la()) return null;
     }
   } finally { micro.fermer(); }
-  const G = A.score === Z.score ? parHasard(A, Z, 'res') : A.score > Z.score ? A : Z, P = G === A ? Z : A; boite.remove();
-  return { gagnant: G.id, note: `${G.nom} : ${G.score} sur 100. ${P.nom} : ${P.score}.` };
+  const G = A.brut > Z.brut ? A : Z, P = G === A ? Z : A; boite.remove();
+  return { gagnant: G.id, note: `${G.nom} : ${G.score} sur 100. ${P.nom} : ${P.score}.${G.score === P.score ? ' À un poil près.' : ''}` };
 }
 
 /* Le gribouillis : renvoie le dessin (image), ou null si on quitte l'écran */

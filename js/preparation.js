@@ -107,7 +107,7 @@ export function ecranJoueur(e, { i } = {}) {
     if (!j.nom) { msg.textContent = 'Il faut un nom.'; return; }
     if (f.joueurs.some((x, n) => n !== i && x.nom.toLowerCase() === j.nom.toLowerCase())) { msg.textContent = 'Ce nom est déjà pris.'; return; }
     j.phrase ||= hasard(PHRASES); j.attaque ||= hasard(B.ATTAQUES); j.defense ||= hasard(B.DEFENSES);
-    f.joueurs[i] = j; if (!garderSoiree()) { j.photo = null; garderSoiree(); } retour();
+    f.joueurs[i] = j; if (!garderSoiree()) { j.photo = null; f.joueurs[i] = { ...j }; garderSoiree(); msg.textContent = 'Plus de place sur le téléphone : la carte sera sans photo. Touche Valider pour continuer.'; peindre(); return; } retour();
   }
   peindre();
   e.append(entete(f.joueurs[i] ? j.nom : 'Nouveau joueur', retour), el('.noir', {}, el('.identite', {}, hote, el('div', {}, el('label.titre-champ', { htmlFor: 'joueur-nom' }, 'Nom'), champ('nom', 'Son nom', REGLAGES.profil.pseudoMax), el('p.titre-champ', {}, 'Pronom'), pron)),
@@ -124,11 +124,11 @@ const accorde = (t, j) => t.replace(/\{e\}/g, { il: '', elle: 'e' }[j.pronom] ??
 /** La carte d'un pote : sa tête, son style, sa phrase. Son palmarès la suit d'une soirée à l'autre. */
 const carteAmi = (j) => { const id = idAmi(j.nom), deja = carteParId(id); return { ...(deja ?? { id, techniques: [], cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, auteur: lireProfil().pseudo, creee: Date.now() }), nom: j.nom, genre: { il: 'homme', elle: 'femme' }[j.pronom] ?? 'agenre', pronom: j.pronom, stats: { ...CLASSES[j.classe][1] }, phrase: j.phrase, photo: j.photo ?? deja?.photo ?? null }; };
 /** La même tête, en pire. */
-const carteAlter = (j, a) => { const [suite, stats, phrase] = ALTERS[a]; return { id: `${idAmi(j.nom)}-${a}`, alter: a, nom: `${j.nom} ${accorde(suite, j)}`, genre: { il: 'homme', elle: 'femme' }[j.pronom] ?? 'agenre', pronom: j.pronom, stats: { ...stats }, phrase: accorde(phrase, j), photo: j.photo ?? carteParId(idAmi(j.nom))?.photo ?? null, techniques: [], cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, pretee: true }; };
+const carteAlter = (j, a) => { const [suite, stats, phrase] = ALTERS[a]; return { id: `${idAmi(j.nom)}-${a}`, alter: a, base: j.nom, suite: accorde(suite, j), nom: `${j.nom} ${accorde(suite, j)}`, genre: { il: 'homme', elle: 'femme' }[j.pronom] ?? 'agenre', pronom: j.pronom, stats: { ...stats }, phrase: accorde(phrase, j), photo: j.photo ?? carteParId(idAmi(j.nom))?.photo ?? null, techniques: [], cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, pretee: true }; };
 export function ecranEquipes(e) {
   const f = soiree(); if (f.joueurs.length < R.joueursMin) return 'soiree';
   const pris = () => new Set(tirage.flat().flatMap((c) => [c.id, c.perso]).filter(Boolean));
-  if (!tirage) { const A = Object.keys(ALTERS); tirage = f.joueurs.map((j, i) => [carteAmi(j), ...Array.from({ length: f.cartes - 1 }, (_, n) => carteAlter(j, A[(i + n * 3) % A.length]))]); }
+  if (!tirage) { const A = Object.keys(ALTERS), decale = lireReglage('alters', 0); tirage = f.joueurs.map((j, i) => [carteAmi(j), ...Array.from({ length: f.cartes - 1 }, (_, n) => carteAlter(j, A[(i + n * 3 + decale) % A.length]))]); }
   const hote = el('.noir.plateau' + (f.cartes === 2 ? '.duo' : ''), {});
   function changer(i, n) {
     const j = f.joueurs[i], choix = (l) => el('.grille.petite', {}, l.filter((c) => !pris().has(c.id) && !(c.perso && pris().has(c.perso))).map((c) => carte(c, { onclick: () => { tirage[i][n] = c; son('touche'); p.fermer(); peindre(); } })));
@@ -142,8 +142,8 @@ export function ecranEquipes(e) {
     if (parti) return; parti = true;
     for (const l of tirage) await garderCarte(l[0]); // les potes entrent dans la collection
         const l = f.joueurs.map((j, i) => ({ ...joueurVu(j, i), cartes: tirage[i], techniques: B.techniquesDe('h' + i, j.nom, [j.attaque, j.defense]) }));
-    ecrirePartie(M.nouvellePartie(l, { mode: 'soiree', taille: f.cartes, vies: R.vies, gage: f.gage }));
-    tirage = null; reculerVers(1, 'arene');
+    if (!ecrirePartie(M.nouvellePartie(l, { mode: 'soiree', taille: f.cartes, vies: R.vies, gage: f.gage }))) { parti = false; panneau(e, 'Plus de place', el('p', {}, 'Ton téléphone est plein. Libère un peu de place, ou enlève une photo.')); return; }
+    garderReglage('alters', (lireReglage('alters', 0) + 1) % 6); tirage = null; reculerVers(1, 'arene');
   }
   peindre(); e.append(entete('Les équipes', retour), hote, el('.pied', {}, bouton('rouge.grand', 'C’est parti', () => oserLancer(e, lancer))));
 }

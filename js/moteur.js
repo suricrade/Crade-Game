@@ -18,12 +18,12 @@ export const aTitre = (c, t) => c.titres.some((x) => x.id === t);
 
 /** joueurs : [{ id, nom, bot, photo, cartes: [carte], techniques: [attaque, defense] }] */
 export function nouvellePartie(joueurs, options = {}) {
-  const s = { v: 3, mode: 'solo', duels: 0, sorties: [], id: Date.now().toString(36), joueurs: [], cartes: {}, techs: [], tour: 0, phase: 'choix', vues: [], duel: null, gagnant: null, ...options };
+  const s = { v: 4, mode: 'solo', duels: 0, sorties: [], id: Date.now().toString(36), joueurs: [], cartes: {}, techs: [], tour: 0, phase: 'choix', vues: [], duel: null, gagnant: null, ...options };
   for (const { cartes, techniques, ...j } of joueurs) {
     s.joueurs.push({ ...j, vols: 0, pieces: REGLAGES.pieces.depart, stats: { ko: 0, flair: 0, pertes: 0, manches: 0 } });
     s.techs.push(...techniques.map((t) => ({ ...t, convoitise: 0 })));
     cartes.forEach((c, i) => {
-      const n = s.cartes[c.id] = { ...normaliser(structuredClone(c)), proprio: j.id, ko: false, usages: {} };
+      const n = s.cartes[c.id] = { ...normaliser(structuredClone(c)), proprio: j.id, origine: j.id, ko: false, usages: {} };
       if (!n.techniques.length && techniques.length) n.techniques.push({ ...techniques[i % techniques.length], points: 0 }); // toujours de quoi jouer dès le premier duel
       else if (!j.bot && s.mode !== 'tour' && techniques.length && n.techniques.length < T_MAX && !n.techniques.some((t) => t.nom === techniques[i % techniques.length].nom)) n.techniques.push({ ...techniques[i % techniques.length], points: 0, jour: true }); // prêtée pour la partie
     });
@@ -59,17 +59,18 @@ function tirerContenu(s, type) {
 /** Épreuves proposées pour ce duel, toujours dans le même ordre. */
 export function possibles(s) {
   const n = humain(s, s.duel.a) + humain(s, s.duel.b), E = REGLAGES.epreuves, l = n < 2 ? E[n ? 'humain' : 'bots'] : s.joueurs.filter((j) => !j.bot).length > 2 ? E.potes : E.deux;
+  if (s.duel.chaos === 'inverse') return l.filter((t) => EPREUVES[t].vote); // perdre exprès n'a de sel que si on vote
   return l.filter((t) => t !== 'gueule' || !s.sansMicro);
 }
 /** Une épreuve ne revient pas dans le même duel, ni juste après avoir été jouée. */
 export function libres(s) {
-  const l = possibles(s), d = s.duel, repos = (s.recentes ?? []).slice(-Math.min(REGLAGES.epreuves.repos, l.length - 2)), r = l.filter((t) => !d.faites.includes(t) && !repos.includes(t));
+  const l = possibles(s), d = s.duel, repos = (s.recentes ?? []).slice(-Math.max(1, Math.min(REGLAGES.epreuves.repos, l.length - 2))), r = l.filter((t) => !d.faites.includes(t) && !repos.includes(t));
   return r.length ? r : l.filter((t) => t !== d.faites.at(-1));
 }
 /** Le choix des armes : cid est la carte dont le joueur choisit l'épreuve. */
 function ouvrirChoix(s, cid) { s.duel.choisit = cid; s.duel.ep = null; s.phase = 'roue'; }
 export function choisirEpreuve(s, type) {
-  const d = s.duel, stats = ['int', 'force', 'res', 'surn'];
+  const d = s.duel, stats = ['int', 'force', 'res', 'surn']; d.relance = null;
   d.ep = { type, i: tirerContenu(s, type), stat: EPREUVES[type].stat ?? stats[(s.duels + d.manche) % 4], choix: {} };
   d.faites.push(type); s.recentes = [...(s.recentes ?? []), type].slice(-8);
 }
@@ -79,13 +80,14 @@ export function mettreChaos(s, cid, c) {
   const d = s.duel, j = joueur(s, s.cartes[cid].proprio); if (d.chaos || d.manche > 1 || j.pieces < REGLAGES.pieces.chaos) return false;
   j.pieces -= REGLAGES.pieces.chaos; d.chaos = c; if (c === 'subite') for (const x of [d.a, d.b]) d.vies[x] = d.max[x] = 1; return true;
 }
-export const chaosPossibles = (s) => Object.keys(CHAOS).filter((c) => c !== 'double' || viesDe(s) > 2);
+export const chaosPossibles = (s) => Object.keys(CHAOS).filter((c) => (c !== 'double' || viesDe(s) > 2) && (c !== 'inverse' || s.joueurs.length > 2));
 export const viesDe = (s) => s.vies ?? combat.vies;
 export function lancerDuel(s, a, b) {
   const express = !humain(s, a) && !humain(s, b), boss = pouvoir(s, a, 'chaos') || pouvoir(s, b, 'chaos');
   const chaos = !express && boss ? chaosPossibles(s)[s.duels % chaosPossibles(s).length] : null;
   const vies = (c) => (express || chaos === 'subite' ? 1 : viesDe(s) + pouvoir(s, c, 'coriace'));
   s.duel = { a, b, auteur: actif(s).id, express, chaos, vies: { [a]: vies(a), [b]: vies(b) }, max: { [a]: vies(a), [b]: vies(b) }, manche: 1, tech: {}, change: {}, pot: {}, soin: {}, res: null, ko: null, nouv: [], faites: [] };
+  for (const c of [a, b]) s.cartes[c].entrees = (s.cartes[c].entrees ?? 0) + 1;
   s.duels++; ouvrirChoix(s, b); // l'attaquant choisit l'adversaire, l'attaqué choisit les armes
 }
 /** Techniques encore utilisables par cette carte dans ce duel. */
@@ -111,11 +113,13 @@ export function hanter(s, jid, cid) { if (s.duel.hante || !fantomes(s).some((j) 
 export const hantee = (s, cid) => s.duel.hante?.cid === cid && s.duel.hante.manche === s.duel.manche;
 /** Avantage hors vote : une technique jouée, ou l'adversaire hanté. */
 export const avantage = (s, cid) => !!techJouee(s, cid) || hantee(s, cid === s.duel.a ? s.duel.b : s.duel.a);
-export const peutRevenir = (s, j) => s.phase === 'choix' && !j.revenu && j.pieces >= REGLAGES.fantomes.retour && fantomes(s).includes(j) && cartesDe(s, j.id).length > 0;
-export function revenir(s, jid, cid) { const j = joueur(s, jid), c = s.cartes[cid]; if (!peutRevenir(s, j) || c.proprio !== jid) return null; j.pieces -= REGLAGES.fantomes.retour; j.revenu = true; c.ko = false; return c; }
+export const peutRevenir = (s, j) => s.phase === 'choix' && !j.revenu && j.pieces >= REGLAGES.fantomes.retour && fantomes(s).includes(j) && relevables(s, j).length > 0;
+/** Cartes qu'un éliminé peut relever : les siennes, ou sa propre tête reprise à un voleur (sauf si c'est sa dernière carte). */
+export const relevables = (s, j) => { const l = cartesDe(s, j.id); return l.length ? l : Object.values(s.cartes).filter((c) => c.origine === j.id && (c.ko || vivantes(s, c.proprio).length > 1)); };
+export function revenir(s, jid, cid) { const j = joueur(s, jid), c = s.cartes[cid]; if (!peutRevenir(s, j) || !relevables(s, j).includes(c)) return null; c.proprio = jid; j.pieces -= REGLAGES.fantomes.retour; j.revenu = true; c.ko = false; return c; }
 /* ---------- Missions secrètes ---------- */
-export function nouvelleMission(s, j) { const pris = s.joueurs.map((x) => x.mission); j.mission = hasard(MISSIONS.map((_, i) => i).filter((i) => !pris.includes(i) && !(j.missionsVues ?? []).includes(i))) ?? 0; (j.missionsVues ??= []).push(j.mission); if (j.missionsVues.length > 15) j.missionsVues = []; }
-export function missionReussie(s, jid) { const j = joueur(s, jid); j.pieces += REGLAGES.missions.gain; j.missions = (j.missions ?? 0) + 1; nouvelleMission(s, j); }
+export function nouvelleMission(s, j) { const pris = s.joueurs.map((x) => x.mission), n = s.joueurs.length, ok = (i) => (/trois personnes/.test(MISSIONS[i]) ? n > 3 : /deux personnes/.test(MISSIONS[i]) ? n > 2 : true); j.mission = hasard(MISSIONS.map((_, i) => i).filter((i) => ok(i) && !pris.includes(i) && !(j.missionsVues ?? []).includes(i))) ?? 0; (j.missionsVues ??= []).push(j.mission); if (j.missionsVues.length > 15) j.missionsVues = []; }
+export function missionReussie(s, jid) { const j = joueur(s, jid); if (j.missionDuel === s.duels) return false; j.missionDuel = s.duels; j.pieces += REGLAGES.missions.gain; j.missions = (j.missions ?? 0) + 1; nouvelleMission(s, j); return true; }
 /* ---------- Flash info, entre deux duels ---------- */
 export function flash(s) {
   const l = s.joueurs.filter((j) => !j.bot), n = s.flashs = (s.flashs ?? 0) + 1, force = (j) => vivantes(s, j.id).length * 10 + j.stats.ko, tri = [...l].sort((x, y) => force(y) - force(x));
@@ -129,9 +133,9 @@ export function changerQuestion(s, cid) { s.duel.change[cid] = true; ouvrirChoix
 /** Coups tordus, payés en pièces. Renvoie false si c'est impossible. */
 export function coupTordu(s, cid, quoi) {
   const d = s.duel, j = joueur(s, s.cartes[cid].proprio), prix = REGLAGES.pieces[quoi];
-  if (j.pieces < prix || (quoi === 'soin' && (d.vies[cid] >= d.max[cid] || d.soin[cid])) || (quoi === 'potdevin' && (d.pot[cid] || !EPREUVES[d.ep.type].vote))) return false;
+  if (!d.ep || d.ep.ouvert || j.pieces < prix || (quoi === 'soin' && (d.vies[cid] >= d.max[cid] || d.soin[cid])) || (quoi === 'potdevin' && (d.pot[cid] || !EPREUVES[d.ep.type].vote))) return false;
   j.pieces -= prix;
-  if (quoi === 'soin') { d.vies[cid]++; d.soin[cid] = true; } else if (quoi === 'potdevin') d.pot[cid] = true; else ouvrirChoix(s, cid);
+  if (quoi === 'soin') { d.vies[cid]++; d.soin[cid] = true; } else if (quoi === 'potdevin') d.pot[cid] = true; else { ouvrirChoix(s, cid); d.relance = `${j.nom} a payé pour changer d’arme.`; }
   return true;
 }
 
@@ -154,6 +158,7 @@ export function resoudre(s, votes) {
   for (const c of [a, b]) voix[c] = Math.max(0, voix[c]);
   const banger = (moi, lui) => !!CADRES[s.cartes[moi].cadre].gagneEgalites && !aTitre(s.cartes[lui], 'tombeur');
   let gagnant, raison = 'voix';
+  if (voix[a] === voix[b] && banger(a, b) === banger(b, a) && s.mode === 'soiree') { d.barrage = { votes, voix, bonus }; return; } // entre potes, une égalité se règle à la dégaine
   if (voix[a] !== voix[b]) gagnant = voix[a] > voix[b] ? a : b;
   else if (banger(a, b) !== banger(b, a)) { gagnant = banger(a, b) ? a : b; raison = 'banger'; }
   else {
@@ -162,6 +167,11 @@ export function resoudre(s, votes) {
     gagnant = va > vb ? a : b;
   }
   conclure(s, gagnant, raison, { votes, voix, bonus });
+}
+/** Fin d'un barrage : le plus lent perd la vie, même dans le monde à l'envers. */
+export function finirBarrage(s, rapide, note) {
+  const d = s.duel, b = d.barrage, lent = rapide === d.a ? d.b : d.a; d.barrage = null;
+  conclure(s, d.chaos === 'inverse' ? lent : rapide, 'barrage', { ...b, note, barrage: true });
 }
 /** Fin d'une manche, quelle que soit l'épreuve. vainqueur : la carte qui a gagné l'épreuve. */
 export function conclure(s, vainqueur, raison, detail = {}) {
@@ -183,7 +193,7 @@ export function conclure(s, vainqueur, raison, detail = {}) {
   if (d.vies[perdant] === 0) {
     d.ko = { gagnant, perdant };
     const G = s.cartes[gagnant], P = s.cartes[perdant];
-    P.ko = true; jg.stats.ko++;
+    P.ko = true; jg.stats.ko++; (G.victimes ??= []).push(P.nom);
     if (s.prime === jp.id && jg !== jp) { jg.pieces += REGLAGES.prime; d.primeGagnee = true; s.prime = null; }
     G.palmares.victoires++; G.palmares.ko++; G.palmares.serie = Math.max(0, G.palmares.serie) + 1;
     P.palmares.defaites++; P.palmares.serie = Math.min(0, P.palmares.serie) - 1;
