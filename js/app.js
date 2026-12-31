@@ -5,6 +5,7 @@ import { ecranCollection, ecranFiche, ecranCarte } from './cartes.js';
 import { ecranMenu, arreterMenu } from './menu.js';
 import { ecranEquipe, ecranTechniques, ecranSoiree, ecranJoueur, ecranEquipes, ecranTour } from './preparation.js';
 import { ecranArene } from './arene.js';
+import { son, dire, confettis } from './effets.js';
 import { recadrer, fermerRecadrage } from './recadrage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -98,3 +99,11 @@ Promise.race([pret, new Promise((r) => setTimeout(r, 3000))])
   .then(() => setTimeout(passer, Math.max(0, REGLAGES.ouvertureMs - (Date.now() - debut))));
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Minuit, le 31 ---------- */
+function bonneAnnee() {
+  const b = document.createElement('div'); b.className = 'bonne-annee'; b.innerHTML = '<b></b><span>bande de nazes !</span>'; b.firstChild.textContent = `Bonne année ${new Date().getFullYear()}`;
+  $('appli').append(b); son('victoire'); dire('Bonne année, bande de nazes !'); confettis(180); setTimeout(() => confettis(180), 2500); setTimeout(() => b.remove(), 8000);
+}
+const minuit = new Date(new Date().getFullYear() + 1, 0, 1) - Date.now();
+if (minuit < 864e5) setTimeout(bonneAnnee, minuit + 50);

@@ -5,8 +5,8 @@ import { aller, retour, reculerVers } from './nav.js';
 import { collection, carteParId, garderCarte, lireProfil, lirePartie, ecrirePartie, lireReglage, garderReglage } from './stockage.js';
 import { carte, encre } from './cartes.js';
 import { recadrer } from './recadrage.js';
-import { TOUR, POUVOIRS } from './epreuves.js';
-import { persoParId } from './personnages.js';
+import { TOUR, POUVOIRS, CLASSES, ALTERS, PHRASES } from './epreuves.js';
+import { PERSONNAGES, persoParId } from './personnages.js';
 import { hasard, son } from './effets.js';
 import * as M from './moteur.js';
 import * as B from './bots.js';
@@ -35,14 +35,15 @@ export function ecranEquipe(e, { mode } = {}) {
     cases.replaceChildren(...Array.from({ length: K }, (_, i) => equipe[i] ? carte(equipe[i], { onclick: () => basculer(equipe[i]), 'aria-label': `Retirer ${equipe[i].nom}` }) : el('.carte.place', {}, el('span', {}, i + 1))));
     liste.replaceChildren(el('button.carte.ajout', { type: 'button', onclick: () => aller('carte') }, el('span', {}, el('b', {}, '+'), 'Créer')),
       ...collection().map((c) => { const pris = equipe.some((x) => x.id === c.id); return carte(c, { onclick: () => basculer(c), 'aria-pressed': String(pris), classe: pris ? '.prise' : equipe.length === K ? '.passive' : '' }); }));
-    pied.replaceChildren(equipe.length < K ? bouton('blanc.centre', 'Compléter au hasard', completer) : tour ? bouton('rouge.grand', 'Au combat', () => oserLancer(e, () => { const l = equipe; equipe = []; lancerTour(l); reculerVers(1, 'arene'); })) : bouton('rouge.grand', 'Suivant', () => aller('techniques')));
+    pied.replaceChildren(equipe.length < K ? bouton('blanc.centre', 'Compléter avec mes têtes', completer) : tour ? bouton('rouge.grand', 'Au combat', () => oserLancer(e, () => { const l = equipe; equipe = []; lancerTour(l); reculerVers(1, 'arene'); })) : bouton('rouge.grand', 'Suivant', () => aller('techniques')));
   }
   function completer() {
-    equipe.push(...B.tirerPersos(K - equipe.length, [...persos(equipe), ...(tour ? [TOUR[etage()][0]] : [])], persos(collection())).map((c) => ({ ...c, pretee: true })));
+    const p = lireProfil(), moi = { attaque: '', defense: '', ...soiree().joueurs[0], nom: p.pseudo, photo: p.photo };
+    for (const c of [{ ...carteAmi(moi), pretee: !carteParId(idAmi(moi.nom)) }, ...Object.keys(ALTERS).map((a) => carteAlter(moi, a))]) if (equipe.length < K && !equipe.some((x) => x.id === c.id)) equipe.push(c);
     peindre(); pied.inert = true; setTimeout(() => { pied.inert = false; }, REGLAGES.antiDoubleTapMs);
   }
   peindre();
-  e.append(entete('Ton équipe', retour), el('.noir', {}, duree, cases, el('p.doux', {}, 'Les cartes tirées au hasard sont prêtées pour cette partie.'), el('h2', {}, 'Ta collection'), liste), pied);
+  e.append(entete('Ton équipe', retour), el('.noir', {}, duree, cases, el('p.doux', {}, 'Compose ton équipe, ou joue avec toi-même : toi, toi au réveil, toi en rage…'), el('h2', {}, 'Ta collection'), liste), pied);
 }
 
 /* ---------- Techniques (solo) ---------- */
@@ -73,9 +74,10 @@ export function ecranTechniques(e) {
 /* ---------- Soirée : les joueurs ---------- */
 const R = REGLAGES.soiree;
 let fete = null;
-const soiree = () => (fete ??= lireReglage('soiree', null) ?? { joueurs: [nouveauJoueur(lireProfil().pseudo, lireProfil().photo)], cartes: 2, gage: 'crade' });
+const soiree = () => complet(fete ??= lireReglage('soiree', null) ?? { joueurs: [nouveauJoueur(lireProfil().pseudo, lireProfil().photo)], cartes: 2, gage: 'crade' });
+const complet = (f) => { f.joueurs.forEach((j, i) => { j.classe ??= Object.keys(CLASSES)[i % 5]; j.phrase ??= PHRASES[i % PHRASES.length]; }); return f; };
 const garderSoiree = () => garderReglage('soiree', fete);
-const nouveauJoueur = (nom = '', photo = null) => ({ nom, photo, pronom: 'iel', attaque: hasard(B.ATTAQUES), defense: hasard(B.DEFENSES) });
+const nouveauJoueur = (nom = '', photo = null) => ({ nom, photo, pronom: 'iel', classe: Object.keys(CLASSES)[(fete?.joueurs.length ?? 0) % 5], phrase: hasard(PHRASES), attaque: hasard(B.ATTAQUES), defense: hasard(B.DEFENSES) });
 const joueurVu = (j, i) => ({ id: 'h' + i, nom: j.nom, photo: j.photo });
 export function ecranSoiree(e) {
   const f = soiree(), hote = el('.noir', {}), pied = el('.pied', {});
@@ -88,26 +90,29 @@ export function ecranSoiree(e) {
       n < R.joueursMax ? bouton('gris.centre', 'Ajouter un joueur', () => aller('joueur', { i: n })) : '',
       el('h2', {}, 'Cartes par joueur'), puces(R.cartes.map((k) => [k, `${k} cartes`]), f.cartes, (k) => { f.cartes = k; garderSoiree(); peindre(); }, 'Cartes par joueur'),
       el('h2', {}, 'Gages pour le premier éliminé'), puces([['gentil', 'Gentils'], ['crade', 'Crades'], ['chaud', 'Chauds'], ['non', 'Aucun']], f.gage, (g) => { f.gage = g; garderSoiree(); peindre(); }, 'Gages'),
-      n < 4 && n > 1 ? el('p.doux', {}, 'À moins de 4, un jury de bots complète les votes, sauf pour les défis « En vrai ».') : '');
+      n === 2 ? el('p.doux', {}, 'À deux, pas de votes : que des duels. À partir de trois, tout est débloqué.') : '');
     pied.replaceChildren(manque > 0 ? bouton('rouge.grand.attente', 'Ajoute au moins un pote', () => aller('joueur', { i: n })) : bouton('rouge.grand', 'Suivant', () => { tirage = null; aller('equipes'); }));
   }
   peindre(); e.append(entete('Soirée', retour), hote, pied);
 }
 export function ecranJoueur(e, { i } = {}) {
   const f = soiree(); if (i == null || i > f.joueurs.length) return 'soiree';
-  const j = f.joueurs[i] ? { ...f.joueurs[i] } : nouveauJoueur(), msg = el('p.message', { role: 'status' }), photo = el('.photo-joueur', {}), pron = el('div', {});
+  const j = f.joueurs[i] ? { ...f.joueurs[i] } : nouveauJoueur(), msg = el('p.message', { role: 'status' }), photo = el('.photo-joueur', {}), pron = el('div', {}), style = el('div', {});
   const fichier = el('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choisir une photo', onchange: async () => { const x = fichier.files[0]; fichier.value = ''; if (!x) return; try { const r = await recadrer(x, REGLAGES.cartes.photo); if (r) { j.photo = r; peindre(); } } catch { msg.textContent = 'Photo illisible. Essaie avec une autre.'; } } });
   const etiquette = el('span.invite', {}), hote = el('label.photo-carte', {}, etiquette, fichier);
-  const peindre = () => { hote.querySelector('.carte')?.remove(); hote.prepend(carte({ nom: j.nom || 'Son nom', photo: j.photo })); etiquette.textContent = j.photo ? 'Changer la photo' : 'Prendre une photo (facultatif)'; pron.replaceChildren(puces([['il', 'Il'], ['elle', 'Elle'], ['iel', 'Iel']], j.pronom, (p) => { j.pronom = p; peindre(); }, 'Pronom')); };
+  const peindre = () => { hote.querySelector('.carte')?.remove(); hote.prepend(carte({ nom: j.nom || 'Son nom', photo: j.photo })); etiquette.textContent = j.photo ? 'Changer la photo' : 'Prendre une photo (facultatif)'; pron.replaceChildren(puces([['il', 'Il'], ['elle', 'Elle'], ['iel', 'Iel']], j.pronom, (p) => { j.pronom = p; peindre(); }, 'Pronom'));
+    const [, st] = CLASSES[j.classe]; style.replaceChildren(el('.puces', { role: 'group', 'aria-label': 'Style' }, Object.entries(CLASSES).map(([k, [n]]) => el('button.puce', { type: 'button', 'aria-pressed': String(k === j.classe), onclick: () => { j.classe = k; son('touche'); peindre(); } }, n))), el('p.doux.stats-ligne', {}, `Cerveau ${st.int}, force ${st.force}, résistance ${st.res}, surnaturel ${st.surn}`)); };
   const champ = (cle, place, max) => { const c = el('input', { type: 'text', id: 'joueur-' + cle, value: j[cle], maxLength: max, placeholder: place, autocomplete: 'off', autocapitalize: 'words', autocorrect: 'off', spellcheck: false, enterkeyhint: 'done', oninput: () => { j[cle] = c.value.trim().replace(/\s+/g, ' '); msg.textContent = ''; if (cle === 'nom') { hote.querySelector('.carte')?.replaceWith(carte({ nom: j.nom || 'Son nom', photo: j.photo })); } }, onkeydown: (ev) => { if (ev.key === 'Enter') c.blur(); } }); return el('.champ', {}, c); };
   function valider() {
     if (!j.nom) { msg.textContent = 'Il faut un nom.'; return; }
     if (f.joueurs.some((x, n) => n !== i && x.nom.toLowerCase() === j.nom.toLowerCase())) { msg.textContent = 'Ce nom est déjà pris.'; return; }
-    j.attaque ||= hasard(B.ATTAQUES); j.defense ||= hasard(B.DEFENSES);
+    j.phrase ||= hasard(PHRASES); j.attaque ||= hasard(B.ATTAQUES); j.defense ||= hasard(B.DEFENSES);
     f.joueurs[i] = j; if (!garderSoiree()) { j.photo = null; garderSoiree(); } retour();
   }
   peindre();
   e.append(entete(f.joueurs[i] ? j.nom : 'Nouveau joueur', retour), el('.noir', {}, el('.identite', {}, hote, el('div', {}, el('label.titre-champ', { htmlFor: 'joueur-nom' }, 'Nom'), champ('nom', 'Son nom', REGLAGES.profil.pseudoMax), el('p.titre-champ', {}, 'Pronom'), pron)),
+    el('p.titre-champ', {}, 'Son style'), style,
+    el('label.titre-champ', { htmlFor: 'joueur-phrase' }, 'Sa phrase d’entrée'), champ('phrase', 'Ce que ça crie en arrivant', 60),
     el('label.titre-champ', { htmlFor: 'joueur-attaque' }, 'Son attaque'), champ('attaque', 'Invente un nom', REGLAGES.techniques.nomMax), el('label.titre-champ', { htmlFor: 'joueur-defense' }, 'Sa défense'), champ('defense', 'Invente un nom', REGLAGES.techniques.nomMax)),
   el('.pied', {}, msg, bouton('rouge.grand', 'Valider', valider)));
 }
@@ -115,32 +120,29 @@ export function ecranJoueur(e, { i } = {}) {
 /* ---------- Soirée : les équipes ---------- */
 let tirage = null;
 const idAmi = (nom) => 'a-' + [...nom.toLowerCase().normalize('NFC')].map((c) => c.codePointAt(0).toString(36)).join('-');
-function statsAuHasard() { const s = { int: 1, force: 1, res: 1, surn: 1 }, k = Object.keys(s); for (let n = REGLAGES.cartes.pointsStats - 4; n;) { const x = hasard(k); if (s[x] < 9) { s[x]++; n--; } } return s; }
-const carteAmi = (j) => { const id = idAmi(j.nom), deja = carteParId(id); return { ...(deja ?? { id, nom: j.nom, genre: { il: 'homme', elle: 'femme' }[j.pronom] ?? 'agenre', stats: statsAuHasard(), techniques: [], cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, auteur: lireProfil().pseudo, creee: Date.now() }), pronom: j.pronom, photo: j.photo ?? deja?.photo ?? null }; };
-function piocher(pris) {
-  const libres = collection().filter((c) => !pris.has(c.id) && !(c.perso && pris.has(c.perso)) && !c.id.startsWith('a-'));
-  const c = libres.length && Math.random() < .6 ? hasard(libres) : { ...B.tirerPersos(1, [...pris])[0], pretee: true };
-  pris.add(c.id); if (c.perso) pris.add(c.perso); return c;
-}
+const accorde = (t, j) => t.replace(/\{e\}/g, { il: '', elle: 'e' }[j.pronom] ?? '·e');
+/** La carte d'un pote : sa tête, son style, sa phrase. Son palmarès la suit d'une soirée à l'autre. */
+const carteAmi = (j) => { const id = idAmi(j.nom), deja = carteParId(id); return { ...(deja ?? { id, techniques: [], cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, auteur: lireProfil().pseudo, creee: Date.now() }), nom: j.nom, genre: { il: 'homme', elle: 'femme' }[j.pronom] ?? 'agenre', pronom: j.pronom, stats: { ...CLASSES[j.classe][1] }, phrase: j.phrase, photo: j.photo ?? deja?.photo ?? null }; };
+/** La même tête, en pire. */
+const carteAlter = (j, a) => { const [suite, stats, phrase] = ALTERS[a]; return { id: `${idAmi(j.nom)}-${a}`, alter: a, nom: `${j.nom} ${accorde(suite, j)}`, genre: { il: 'homme', elle: 'femme' }[j.pronom] ?? 'agenre', pronom: j.pronom, stats: { ...stats }, phrase: accorde(phrase, j), photo: j.photo ?? carteParId(idAmi(j.nom))?.photo ?? null, techniques: [], cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, pretee: true }; };
 export function ecranEquipes(e) {
   const f = soiree(); if (f.joueurs.length < R.joueursMin) return 'soiree';
   const pris = () => new Set(tirage.flat().flatMap((c) => [c.id, c.perso]).filter(Boolean));
-  if (!tirage) { tirage = f.joueurs.map((j) => [carteAmi(j)]); for (const l of tirage) while (l.length < f.cartes) l.push(piocher(pris())); }
+  if (!tirage) { const A = Object.keys(ALTERS); tirage = f.joueurs.map((j, i) => [carteAmi(j), ...Array.from({ length: f.cartes - 1 }, (_, n) => carteAlter(j, A[(i + n * 3) % A.length]))]); }
   const hote = el('.noir.plateau' + (f.cartes === 2 ? '.duo' : ''), {});
   function changer(i, n) {
-    const p = panneau(e, 'Quelle carte pour ' + f.joueurs[i].nom + ' ?', bouton('rouge.centre', 'Une autre au hasard', () => { tirage[i][n] = piocher(pris()); p.fermer(); peindre(); }),
-      el('.grille.petite', {}, collection().filter((c) => !pris().has(c.id)).map((c) => carte(c, { onclick: () => { tirage[i][n] = c; p.fermer(); peindre(); } }))), bouton('gris.centre', 'Annuler', () => p.fermer()));
+    const j = f.joueurs[i], choix = (l) => el('.grille.petite', {}, l.filter((c) => !pris().has(c.id) && !(c.perso && pris().has(c.perso))).map((c) => carte(c, { onclick: () => { tirage[i][n] = c; son('touche'); p.fermer(); peindre(); } })));
+    const p = panneau(e, `L’autre carte de ${j.nom}`, choix(Object.keys(ALTERS).map((a) => carteAlter(j, a))), collection().some((c) => !c.id.startsWith('a-')) && [el('h2', {}, 'Ma collection'), choix(collection().filter((c) => !c.id.startsWith('a-')))], el('h2', {}, 'Des célébrités'), choix(PERSONNAGES.map((x) => ({ ...B.carteDePerso(x), pretee: true }))), bouton('gris.centre', 'Annuler', () => p.fermer()));
   }
   function peindre() {
-    hote.replaceChildren(el('p.doux', {}, 'Touche une carte pour la changer.'), ...f.joueurs.map((j, i) => el('.rang', { style: { '--k': f.cartes } }, el('.rang-joueur', {}, visage(joueurVu(j, i)), el('span', {}, j.nom)), el('.rang-cartes', {}, tirage[i].map((c, n) => carte(c, n ? { onclick: () => changer(i, n) } : {}))))));
+    hote.replaceChildren(el('p.doux', {}, 'Chacun joue sa tête et son double. Touche un double pour le changer.'), ...f.joueurs.map((j, i) => el('.rang', { style: { '--k': f.cartes } }, el('.rang-joueur', {}, visage(joueurVu(j, i)), el('span', {}, j.nom)), el('.rang-cartes', {}, tirage[i].map((c, n) => carte(c, n ? { onclick: () => changer(i, n) } : {}))))));
   }
   let parti = false;
   async function lancer() {
     if (parti) return; parti = true;
-    for (const l of tirage) if (!carteParId(l[0].id) || carteParId(l[0].id).photo !== l[0].photo) await garderCarte(l[0]); // les potes entrent dans la collection
-    const n = f.joueurs.length, noms = f.joueurs.map((j) => j.nom);
-    const l = f.joueurs.map((j, i) => ({ ...joueurVu(j, i), cartes: tirage[i], techniques: B.techniquesDe('h' + i, j.nom, [j.attaque, j.defense]) }));
-    ecrirePartie(M.nouvellePartie([...l, ...B.creerJury(n < 4 ? R.jury - (n - 2) : 0, noms)], { mode: 'soiree', taille: f.cartes, vies: R.vies, gage: f.gage }));
+    for (const l of tirage) await garderCarte(l[0]); // les potes entrent dans la collection
+        const l = f.joueurs.map((j, i) => ({ ...joueurVu(j, i), cartes: tirage[i], techniques: B.techniquesDe('h' + i, j.nom, [j.attaque, j.defense]) }));
+    ecrirePartie(M.nouvellePartie(l, { mode: 'soiree', taille: f.cartes, vies: R.vies, gage: f.gage }));
     tirage = null; reculerVers(1, 'arene');
   }
   peindre(); e.append(entete('Les équipes', retour), hote, el('.pied', {}, bouton('rouge.grand', 'C’est parti', () => oserLancer(e, lancer))));

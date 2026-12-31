@@ -12,7 +12,7 @@ export const STATS = { int: 'Intelligence', force: 'Force physique', res: 'Rési
 const GENRES = { homme: 'Homme', femme: 'Femme', bigenre: 'Bigenre', agenre: 'Agenre', extraterrestre: 'Extraterrestre', chose: 'Chose' };
 
 export function carte(c, { classe = '', onclick, ...props } = {}) {
-  return el((onclick ? 'button' : 'div') + '.carte.cadre-' + (c.cadre ?? 'normal') + (c.photo ? '' : '.sans-photo.fond' + [...c.nom].reduce((t, x) => t + x.codePointAt(0), 0) % 4) + classe, { onclick, type: onclick && 'button', ...props },
+  return el((onclick ? 'button' : 'div') + '.carte.cadre-' + (c.cadre ?? 'normal') + (c.photo ? '' : '.sans-photo.fond' + [...c.nom].reduce((t, x) => t + x.codePointAt(0), 0) % 4) + (c.alter ? '.alter.alter-' + c.alter : '') + classe, { onclick, type: onclick && 'button', ...props },
     el('span.carte-photo', {}, c.photo && el('img', { src: c.photo, alt: '', draggable: false, decoding: 'sync' }),
       el('span.carte-nom', { style: { '--n': tailleNom(c.nom), '--m': plusLong(c.nom) } }, c.photo ? c.nom : coupable(c.nom))));
 }

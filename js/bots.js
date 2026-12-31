@@ -54,13 +54,18 @@ export function choisirDuel(s) {
 export function voter(s) {
   if (s.duel.ep.type === 'excuse') return Math.random() < .5 ? s.duel.a : s.duel.b;
   const q = M.question(s), { a, b } = s.duel;
-  const note = (id) => { const c = s.cartes[id]; return c.stats[q.stat] * q.sens * .5 + (persoParId[c.perso]?.themes.includes(q.theme) ? 3.5 : 0) + Math.random() * 5; };
+  const note = (id) => { const c = s.cartes[id]; return c.stats[q.stat] * q.sens * .5 + (persoParId[c.perso]?.themes.includes(q.theme) ? 3.5 : 0) + Math.random() * 2; };
   return note(a) >= note(b) ? a : b;
 }
 export function jouerTechnique(s, cid) {
-  if (s.duel.vies[cid] === 1 && M.peutChanger(s, cid) && Math.random() < .6) { M.changerQuestion(s, cid); s.duel.relance = `${M.joueur(s, s.cartes[cid].proprio).nom} relance la roue`; return; }
+  if (s.duel.vies[cid] === 1 && M.peutChanger(s, cid) && Math.random() < .6) { M.changerQuestion(s, cid); s.duel.relance = `${M.joueur(s, s.cartes[cid].proprio).nom} change d’arme`; return; }
   const dispo = M.techDispo(s, cid), d = s.duel; if (!dispo.length) return;
   if (d.vies[cid] === 1 || Math.random() < .35) M.utiliser(s, cid, hasard(dispo).id);
+}
+/** Un bot choisit l'épreuve où sa carte est la plus forte. */
+export function choisirEpreuve(s) {
+  const d = s.duel, moi = s.cartes[d.choisit], lui = s.cartes[d.choisit === d.a ? d.b : d.a], ecart = (t) => (EPREUVES[t].stat ? moi.stats[EPREUVES[t].stat] - lui.stats[EPREUVES[t].stat] : 0);
+  return M.libres(s).reduce((m, t) => (ecart(t) > ecart(m) ? t : m));
 }
 /** Un bot riche se soigne ou achète le jury. */
 export function magouiller(s, cid) {
@@ -70,9 +75,10 @@ export function magouiller(s, cid) {
 }
 /** Résout la manche sans personne devant l'écran. */
 export function resoudreSeul(s) {
+  if (!s.duel.ep) M.choisirEpreuve(s, choisirEpreuve(s));
   const d = s.duel, q = M.question(s);
   if (EPREUVES[d.ep.type].vote) return M.resoudre(s, Object.fromEntries(M.votants(s).map((j) => [j.id, voter(s)])));
-  const note = (c) => s.cartes[c].stats[q.stat] + Math.random() * 8;
+  const note = (c) => s.cartes[c].stats[q.stat] + Math.random() * 3;
   M.conclure(s, note(d.a) >= note(d.b) ? d.a : d.b, d.ep.type);
 }
 /** Réponse d'un bot à qui on demande une technique : null s'il accepte, sinon sa phrase de refus. */

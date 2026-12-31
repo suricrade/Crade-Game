@@ -27,6 +27,13 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 - [x] Animations, projections, sons (synthétisés, coupables depuis le menu)
 - [x] 187 questions, dont 87 beaufs et débiles
 
+## « Hype, nos têtes, zéro hasard » (demandé le 31/12)
+- [x] Entrée de star pour chaque carte (voix, projecteurs, phrase), écran VS, sacre du champion
+- [x] Plus de roue : l'attaqué choisit l'arme, puis le perdant de chaque manche. Stats choisies par style, égalités sans tirage
+- [x] Alter ego : la même tête bourrée, en rage, possédée…
+- [x] Nouvelles épreuves : La dégaine, Le gribouillis, La bombe (pendule), La gueulante (micro)
+- [x] Missions secrètes, fantômes, flash info, chaos à acheter, une du journal à partager
+
 ## Étape 2 : cartes et collection
 - [x] Photo depuis la galerie, recadrage au format carte ; facultative (le nom la remplace)
 - [x] Nom ; genre (homme, femme, bigenre, agenre, extraterrestre, chose + choix il/elle/ils/elles) ; accords

@@ -6,7 +6,7 @@ export const hasard = (l) => l[Math.floor(Math.random() * l.length)];
 /* ---------- Sons ---------- */
 let ctx = null, muet = null;
 export const sonCoupe = () => (muet ??= lireReglage('muet', false));
-export function basculerSon() { muet = !sonCoupe(); garderReglage('muet', muet); if (!muet) son('coup'); return muet; }
+export function basculerSon() { muet = !sonCoupe(); garderReglage('muet', muet); taire(); if (!muet) son('coup'); return muet; }
 // iOS n'autorise le son qu'après une touche
 addEventListener('pointerup', () => { try { ctx ??= new (window.AudioContext ?? window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); } catch {} });
 function note(type, de, a, duree, volume = .2, quand = 0) {
@@ -43,8 +43,27 @@ const SONS = {
   faux: () => { note('sawtooth', 170, 120, .35, .16); },
   victoire: () => [392, 523, 659, 784, 659, 1047].forEach((f, i) => note('square', f, f, .16, .1, i * .12)),
   defaite: () => [330, 311, 294, 220].forEach((f, i) => note('triangle', f, i === 3 ? 90 : f, i === 3 ? .8 : .22, .22, i * .24)),
+  boum: () => { bruit(1.1, 420, 1); note('sine', 95, 22, 1.1, .7); note('sawtooth', 210, 30, .6, .2); },
+  tir: () => { bruit(.22, 3200, .8); note('square', 260, 40, .16, .2); },
+  leurre: () => note('square', 620, 540, .08, .09),
+  fantome: () => { note('sine', 520, 260, .7, .16); note('sine', 390, 700, .8, .1, .35); },
+  flash: () => [880, 880, 1175].forEach((f, i) => note('square', f, f, .1, .08, i * .13)),
+  entree: () => { [0, .16, .32].forEach((q) => { note('sine', 150, 42, .15, .55, q); bruit(.09, 900, .4, q); }); [98, 147, 196, 247].forEach((f) => note('sawtooth', f, f * .995, .95, .075, .48)); bruit(.5, 5000, .3, .48); },
+  entree2: () => { [0, .16, .32].forEach((q) => { note('sine', 170, 46, .15, .55, q); bruit(.09, 900, .4, q); }); [110, 165, 220, 277, 330].forEach((f) => note('sawtooth', f, f * 1.004, .95, .065, .48)); bruit(.5, 6000, .3, .48); },
+  versus: () => { bruit(.7, 1500, .9); note('sine', 120, 26, .8, .7); note('sawtooth', 70, 210, .3, .16); },
+  foule: () => { bruit(1.6, 1300, .16); bruit(1.2, 2300, .1, .12); },
   prout,
 };
+/* ---------- La voix du présentateur ---------- */
+let voix = null;
+export function dire(texte, { rate = .95, pitch = .55 } = {}) {
+  if (sonCoupe() || !window.speechSynthesis) return;
+  try {
+    voix ??= speechSynthesis.getVoices().filter((v) => v.lang?.startsWith('fr')).sort((a, b) => /Thomas|Nicolas|Daniel/.test(b.name) - /Thomas|Nicolas|Daniel/.test(a.name))[0] ?? null;
+    speechSynthesis.cancel(); const m = new SpeechSynthesisUtterance(texte); m.lang = 'fr-FR'; if (voix) m.voice = voix; m.rate = rate; m.pitch = pitch; m.volume = 1; speechSynthesis.speak(m);
+  } catch {}
+}
+export const taire = () => { try { window.speechSynthesis?.cancel(); } catch {} };
 export function son(nom) { if (sonCoupe() || ctx?.state !== 'running') return; try { SONS[nom](); } catch {} }
 
 /* ---------- Projections de peinture ---------- */

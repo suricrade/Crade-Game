@@ -1,14 +1,44 @@
 // Contenu des épreuves. Pour en ajouter : une ligne de plus, À LA FIN de chaque liste.
 export const EPREUVES = {
   plus: { nom: 'Le plus…', vote: true, stat: null, regle: 'Votez pour la carte qui correspond le mieux.' },
-  excuse: { nom: 'L’excuse', vote: true, stat: 'int', regle: 'Chaque carte se justifie. Votez pour la meilleure excuse.' },
+  excuse: { nom: 'L’excuse', vote: true, reel: true, stat: 'int', regle: 'Chaque carte se justifie. Votez pour la meilleure excuse.' },
   survie: { nom: 'La survie', vote: true, stat: 'res', regle: 'Votez pour la carte qui s’en sort.' },
-  defi: { nom: 'En vrai', vote: true, stat: null, regle: 'Les deux joueurs le font pour de vrai. Les autres votent.' },
+  defi: { nom: 'En vrai', vote: true, reel: true, stat: null, regle: 'Les deux joueurs le font pour de vrai. Les autres votent.' },
   baston: { nom: 'La baston', stat: 'force', regle: 'Choisis ton coup en secret.', avance: 'gagne les égalités' },
   marteau: { nom: 'La branlée', stat: 'force', regle: 'Tape l’écran le plus vite possible.', avance: 'part avec de l’avance' },
   jauge: { nom: 'Pile au milieu', stat: 'int', regle: 'Arrête le curseur le plus près du centre.', avance: 'curseur plus lent' },
   mytho: { nom: 'Le mytho', stat: 'int', regle: 'Vrai ou faux ? Le premier qui trouve gagne. Une erreur et c’est perdu.', avance: 'droit à une erreur' },
+  degaine: { nom: 'La dégaine', stat: 'surn', regle: 'Tire quand tu lis « TIRE ! ». Pas avant.', avance: 'droit à un faux départ' },
+  dessin: { nom: 'Le gribouillis', vote: true, reel: true, stat: null, regle: 'Chacun dessine en 25 secondes. Les autres votent pour le meilleur.' },
+  patate: { nom: 'La bombe', stat: 'res', regle: 'Cite un truc de la liste, puis passe le téléphone. Ton chrono ne tourne que quand tu l’as.', avance: '4 secondes de plus' },
+  gueule: { nom: 'La gueulante', stat: 'res', regle: 'Chacun son tour dans le micro. Le plus bruyant gagne. Rien n’est enregistré.', avance: '+8 au compteur' },
 };
+/** Icônes (24 x 24) et promesse en trois mots, pour le choix des armes. */
+export const ICONES = {
+  plus: ['M2 7L7 11 12 4 17 11 22 7 20 19H4Z', 'On vote'], excuse: ['M2 4H22V16H12L6 21V16H2Z', 'On vote'],
+  survie: ['M12 2C6 2 3 6 3 11 3 14 5 16 7 17V21H17V17C19 16 21 14 21 11 21 6 18 2 12 2ZM8.500 9A2 2 0 1 1 8.500 13 2 2 0 1 1 8.500 9ZM15.500 9A2 2 0 1 1 15.500 13 2 2 0 1 1 15.500 9ZM12 13L13.500 16H10.500Z', 'On vote'],
+  defi: ['M12 2L15 9 22 9.500 16.500 14 18.500 21.500 12 17.500 5.500 21.500 7.500 14 2 9.500 9 9Z', 'Pour de vrai'], dessin: ['M16 2L22 8 9 21 2 22 3 15Z', 'Au doigt'],
+  gueule: ['M2 9H7L19 3V21L7 15H6L8 21H5L2 15ZM21 9C23 10 23 14 21 15Z', 'Au micro'], patate: ['M10 8A7 7 0 1 1 9.900 8ZM13 7L16 3 20 5 19 7 17 6 15 9Z', 'Tchatche'],
+  degaine: ['M1 6H21V11H13L12 14H9L7 21H2L5 11H1Z', 'Réflexes'], baston: ['M4 9C4 7 7 7 7 9 7 6 11 6 11 8.500 11 5.500 15 5.500 15 8.500 15 6 19 6 19 9V15C19 18 17 19 16 20V22H7V19C5 17 4 16 4 13Z', 'Bluff'],
+  marteau: ['M3 4H15L18 7V10H11V22H7V10H3Z', 'Vitesse'], jauge: ['M12 2A10 10 0 1 1 12 22 10 10 0 1 1 12 2ZM12 6A6 6 0 1 0 12 18 6 6 0 1 0 12 6ZM12 9.500A2.500 2.500 0 1 1 12 14.500 2.500 2.500 0 1 1 12 9.500Z', 'Précision'],
+  mytho: ['M12 2C7 2 5 5 5 8H9C9 6 10 5.500 12 5.500 14 5.500 15 6.500 15 8 15 10 10 10.500 10 15H14C14 12 19 12 19 8 19 4 16 2 12 2ZM10 18H14V22H10Z', 'Vrai ou faux'],
+};
+/** Classe d'une carte de pote : 20 points. */
+export const CLASSES = {
+  equilibre: ['Polyvalent', { int: 5, force: 5, res: 5, surn: 5 }], cerveau: ['Cerveau', { int: 9, force: 3, res: 4, surn: 4 }], bourrin: ['Bourrin', { int: 2, force: 9, res: 6, surn: 3 }],
+  tank: ['Tank', { int: 4, force: 5, res: 9, surn: 2 }], chelou: ['Chelou', { int: 4, force: 2, res: 5, surn: 9 }],
+};
+/** Alter ego : l'autre version d'un pote. [suite du nom, stats, phrase d'entrée] */
+export const ALTERS = {
+  bourre: ['bourré{e}', { int: 2, force: 5, res: 8, surn: 5 }, 'J’suis pas bourré{e}, c’est vous qui penchez.'],
+  rage: ['en rage', { int: 2, force: 9, res: 6, surn: 3 }, 'Qui a touché à mon assiette ?'],
+  lundi: ['du lundi matin', { int: 3, force: 3, res: 9, surn: 5 }, 'Me parlez pas. Me regardez pas.'],
+  philo: ['à 3 h du mat’', { int: 9, force: 2, res: 4, surn: 5 }, 'Et si le kebab, c’était nous ?'],
+  possede: ['possédé{e}', { int: 4, force: 5, res: 2, surn: 9 }, 'Je sens une présence. C’est la raclette.'],
+  slip: ['en slip', { int: 3, force: 7, res: 7, surn: 3 }, 'J’ai rien à cacher. Enfin presque.'],
+};
+export const PHRASES = ['Je suis pas là pour trier des lentilles.', 'Appelez vos mamans.', 'J’ai pas dormi, j’ai pas mangé, j’ai la dalle.', 'Range tes dents, j’arrive.', 'On m’a dit qu’il y avait des chips.', 'C’est moi le boss final.', 'Je vais te plier comme une chaise de camping.', 'Ce soir, c’est toi le dessert.', 'J’ai prévenu ta famille.', 'Même mon ombre a peur.', 'Tu sens ça ? C’est ta défaite.', 'Je fais ça pour l’amour du sale.'];
+
 export const CHAOS = {
   inverse: ['Le monde à l’envers', 'Celui qui gagne la manche perd une vie. Cherchez pas.'],
   double: ['Double claque', 'Chaque manche perdue coûte 2 vies.'],
@@ -163,6 +193,106 @@ Votre pire phrase d’accroche. La plus nulle gagne.
 Défilez comme un mannequin qui a mal au ventre.
 Le premier qui cligne des yeux a perdu.
 Expliquez votre métier comme si c’était illégal.`.split('\n');
+
+export const DESSINS = `Un caniche en colère
+Le cul d’un babouin
+Ta belle-mère au réveil
+Un pigeon bourré
+La raclette du siècle
+Un prout
+L’adversaire en légume
+Le pire tatouage du monde
+Un cheval vu de derrière
+Dracula aux toilettes
+Une merguez heureuse
+Ton patron en string
+Un chat qui juge
+Le slip de Napoléon
+Un accident de trottinette
+Une licorne au chômage
+Tonton à la plage
+Un hamster haltérophile
+La gastro
+Un canard mafieux
+L’amour, avec un kebab
+Un bébé très moche
+Une vache dans l’espace
+La gueule de bois
+Shrek en vacances
+Un poil dans la soupe`.split('\n');
+export const PATATES = `Des trucs qu’on trouve dans un slip
+Des mots pour dire « pipi »
+Des excuses pour ne pas aller au boulot
+Des trucs qui puent
+Des fromages
+Des insultes sans gros mots
+Des prénoms de beauf
+Des choses à ne pas dire à un enterrement
+Des trucs qu’on fait aux toilettes
+Des mots pour dire « bourré »
+Des cadeaux de merde
+Des raisons de se faire larguer
+Des trucs mous
+Des animaux moches
+Des choses qu’on cache à sa mère
+Des trucs qu’on trouve sous un canapé
+Des chansons de fin de mariage
+Des mots pour dire « seins »
+Des choses qui collent
+Des métiers qu’on ne fait pas nu
+Des trucs qui se mangent avec les doigts
+Des phrases de drague pourries
+Des marques de bière
+Des bruits du corps
+Des trucs trop petits
+Des choses interdites dans un avion
+Des mots pour dire « fesses »
+Des trucs qu’on regrette le lendemain`.split('\n');
+export const GUEULES = `Crie comme si t’avais marché sur un Lego.
+Le plus gros rot. Ou son imitation.
+Hurle le nom d’un fromage.
+Fais la chèvre. En colère.
+Le cri de Tarzan, version gastro.
+Annonce un but à la 90e minute.
+Engueule ton chien imaginaire.
+Fais l’ambulance.
+Ton meilleur orgasme de théâtre. Faut que ça porte.
+Appelle ton pote à l’autre bout du camping.
+Chante une note. La plus haute.
+Le démarrage d’une vieille mobylette.
+Imite un coq qui a mal dormi.
+Crie « À TABLE ! » comme mamie.`.split('\n');
+export const LEURRES = ['TARTE !', 'TIROIR !', 'TIRELIRE !', 'TITI !', 'TIBIA !', 'TRIPE !', 'PIRE !', 'TIREZ-VOUS !', 'TIÈDE !', 'CIRE !', 'TIRAMISU !', 'SATIRE !'];
+/** Missions secrètes : à réussir en douce pendant la soirée. */
+export const MISSIONS = `Fais dire « fromage » à quelqu’un.
+Fais-toi servir à boire sans le demander.
+Fais croire à quelqu’un qu’il a un truc entre les dents.
+Place le mot « brouette » dans une phrase, l’air de rien.
+Obtiens un câlin.
+Fais bâiller quelqu’un.
+Fais chanter quelqu’un, même trois mots.
+Échange ta place avec quelqu’un.
+Fais rire quelqu’un sans dire un mot.
+Appelle quelqu’un par un mauvais prénom trois fois sans te faire griller.
+Fais lever deux personnes en même temps.
+Récupère un objet qui n’est pas à toi et garde-le jusqu’à la fin.
+Fais parler quelqu’un de son ex.
+Lance un applaudissement général.
+Fais dire « j’ai chaud » ou « j’ai froid » à quelqu’un.
+Convaincs quelqu’un de sentir ton verre.
+Copie les gestes de ton voisin pendant une manche entière.
+Fais répéter la même phrase trois fois à quelqu’un.
+Fais avouer un truc gênant à quelqu’un.
+Fais regarder le plafond à trois personnes.
+Glisse « comme disait mon proctologue » dans la conversation.
+Fais goûter un mélange bizarre mais mangeable à quelqu’un.`.split('\n');
+/** Flash info : défi éclair pour toute la table. [consigne, pièces] */
+export const COURSES = [
+  ['Le dernier à toucher du bois perd 1 pièce.', -1], ['Le premier à ramener une fourchette gagne 2 pièces.', 2], ['Le dernier, un doigt sur le nez, perd 1 pièce.', -1],
+  ['Le premier à enlever une chaussette gagne 2 pièces.', 2], ['Le dernier debout perd 1 pièce.', -1], ['Le premier qui montre un truc rouge gagne 2 pièces.', 2],
+  ['Le dernier à faire la poule perd 1 pièce.', -1], ['Le premier qui fait rire quelqu’un gagne 2 pièces.', 2], ['Le dernier à lever les deux pieds du sol perd 1 pièce.', -1],
+  ['Le premier à trouver une pièce de monnaie en gagne 2 ici.', 2],
+];
 
 export const GAGES = {
   gentil: `Parle avec un accent jusqu’à la prochaine partie.
