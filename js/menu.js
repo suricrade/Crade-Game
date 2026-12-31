@@ -28,7 +28,7 @@ export function ecranMenu(e) {
     const q = questions.pop(), a = piocher(), b = piocher();
     affiche.replaceChildren(
       el('.ring', {}, el('.rayons', {}), el('.foule.loin', {}), el('.foule', {}), [a, b].map((c, i) => el('.' + (i ? 'droite' : 'gauche'), {}, carte(c, { onclick: () => voter(i, true), 'aria-label': `Voter pour ${c.nom}` }))), el('span.contre', {}, 'contre')),
-      el('p.demande', {}, 'Lequel des deux est le plus ', el('b', {}, `${q.texte} ?`)), el('p.astuce', {}, 'Touche ton choix'));
+      el('p.demande', {}, 'Qui est le plus ', el('b', {}, `${q.texte} ?`)), el('p.astuce', {}, 'Touche ton choix'));
     minuteur = setTimeout(() => voter(Math.random() < .5 ? 0 : 1), RYTHME);
   }
   function voter(i, moi) {

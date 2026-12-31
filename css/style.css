@@ -236,7 +236,7 @@ input[type=range]{width:100%}
 .coin.gagne .porte{transform:scale(1.06)}
 .coin.perd .carte{background:#8b8b8b}
 .coin.perd .carte-photo img{filter:grayscale(1) brightness(.35)}
-.sous-carte{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:7px;font-weight:700;font-size:15px;white-space:nowrap}
+.sous-carte{max-width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding-top:7px;font-weight:700;font-size:15px;white-space:nowrap}
 .vies{display:flex;gap:4px}
 .goutte{height:26px;fill:#fff}.goutte.vide{fill:#575b5e}
 .surnom{height:18px;font-weight:700;white-space:nowrap}
@@ -540,3 +540,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .paire{grid-template-columns:1fr 1fr;gap:6px 14px}.paire .bulletin{grid-template-columns:1fr 52px 1fr;gap:4px}.paire .bulletin>span{display:block;text-align:center;font-size:13px;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}.paire .bulletin .visage{width:26px;height:26px;margin:auto;font-size:14px;display:grid}
 .a-deux .tordu{min-height:34px;font-size:15px}.arbitre:has(.scrutin){gap:7px}.scrutin.serre{gap:4px 12px}.serre .bulletin .visage{width:24px;height:24px}.bulletin button{height:38px}
 #arene[data-vue=resultat] .coin{width:15vh}#arene[data-vue=resultat] .arbitre{gap:6px}.fin-survie{font-size:17px}}
+
+.sous-carte>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.sous-carte .vies{flex:none}
+.enonce small{max-width:100%}
+.tordu{flex-direction:column;gap:1px;line-height:1.1}.tordu b{font-weight:400}.tordu small{font:400 12.500px/1.1 Texte,Arial,sans-serif;color:var(--doux)}
+.disque .long{font-size:10.500px}
+.enonce button.etiquette{min-height:0;padding-block:3px}
+@media(max-height:600px){#arene[data-vue=resultat] .verdict{order:-1}#arene[data-vue=resultat] .fait{order:9}}
+.sous-carte{margin-inline:-12px;max-width:none}

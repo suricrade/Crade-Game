@@ -10,15 +10,15 @@ export const EPREUVES = {
   mytho: { nom: 'Le mytho', stat: 'int', regle: 'Vrai ou faux ? Le premier qui trouve gagne. Une erreur et c’est perdu.', avance: 'droit à une erreur' },
 };
 export const CHAOS = {
-  inverse: ['Le monde à l’envers', 'Celui qui gagne la manche perd la vie. Cherchez pas.'],
+  inverse: ['Le monde à l’envers', 'Celui qui gagne la manche perd une vie. Cherchez pas.'],
   double: ['Double claque', 'Chaque manche perdue coûte 2 vies.'],
-  vampire: ['Vampires', 'Le gagnant d’une manche récupère une vie.'],
+  vampire: ['Vampires', 'Le gagnant d’une manche récupère une vie. Ça s’arrête à la manche 5.'],
   subite: ['Mort subite', 'Une seule vie chacun. Ça va piquer.'],
   bourre: ['Tournée générale', 'L’arbitre est bourré. L’écran aussi.'],
 };
 export const POUVOIRS = {
   coriace: ['Peau dure', 'Une vie de plus.'], star: ['Chouchou du jury', '+1 voix à chaque vote.'], brute: ['Main lourde', 'Ses coups enlèvent 2 vies.'],
-  vampire: ['Vampire', 'Récupère une vie quand il gagne une manche.'], ressuscite: ['Increvable', 'Revient d’entre les morts une fois.'], chaos: ['Fout la merde', 'Chaque duel est un duel Chaos.'],
+  vampire: ['Vampire', 'Récupère une vie par manche gagnée, jusqu’à la manche 4.'], ressuscite: ['Increvable', 'Revient d’entre les morts une fois.'], chaos: ['Fout la merde', 'Chaque duel est un duel Chaos.'],
 };
 /** La tour : [personnage, pouvoir, phrase d'entrée] */
 export const TOUR = [
@@ -63,28 +63,28 @@ T’es resté coincé dans un manège pour enfants. L’excuse ?|J’avais encor
 
 // question | fin ({G} gagne, {P} perd)
 export const SURVIES = `
-Coincés neuf heures dans un ascenseur. Qui bouffe l’autre ?|{P} : servi tiède, sans couverts. {G} : reprend du genou.
-Attaque de zombies au Super U. Qui s’en sort ?|{P} : mangé au rayon yaourts. {G} : ressort avec des promos.
+Coincés neuf heures dans un ascenseur. Qui bouffe l’autre ?|{P} : finit en barquette, sans couverts. {G} : reprend du genou.
+Attaque de zombies au Super U. Qui s’en sort ?|{P} : a fini au rayon yaourts. {G} : ressort avec des promos.
 Île déserte, une seule noix de coco. Qui la garde ?|{G} : boit à la paille. {P} : parle à un crabe depuis mardi.
-Un taureau lâché dans le salon. Qui reste debout ?|{P} : encastré dans la télé. {G} : à cheval dessus, avec les rideaux.
+Un taureau lâché dans le salon. Qui reste debout ?|{P} : fait corps avec la télé. {G} : à cheval dessus, avec les rideaux.
 L’avion tombe, un seul parachute. Qui saute avec ?|{G} : atterrit dans une piscine. {P} : a pris le sac de couchage.
 Un ours entre dans la tente. Qui ressort ?|{P} : a dit « bon toutou ». {G} : dort maintenant avec l’ours.
-Une soirée chez les échangistes, par erreur. Qui gère ?|{G} : tient le vestiaire et l’ambiance. {P} : caché dans le frigo.
+Une soirée chez les échangistes, par erreur. Qui gère ?|{G} : tient le vestiaire et l’ambiance. {P} : se planque dans le frigo.
 La raclette de l’extrême : 4 kilos par personne. Qui finit ?|{G} : demande s’il reste des patates. {P} : transpire du reblochon.
-Le bateau coule. Qui monte sur la porte ?|{G} : au sec, bien étalé. {P} : « Y avait de la place pour deux ! »
+Le bateau coule. Qui monte sur la porte ?|{G} : au sec, en position étoile de mer. {P} : « Y avait de la place pour deux ! »
 Repas de Noël avec tonton raciste. Qui survit ?|{G} : a planqué son sonotone. {P} : pleure dans la bûche.
-Perdus en forêt avec une boussole cassée. Qui rentre ?|{G} : a suivi l’odeur du kebab. {P} : élevé par des sangliers.
+Perdus en forêt avec une boussole cassée. Qui rentre ?|{G} : a suivi l’odeur du kebab. {P} : vit avec des sangliers.
 Un requin dans la piscine municipale. Qui sort entier ?|{P} : ressort en plusieurs fois. {G} : avait pissé dans l’eau, le requin a fui.
 Contrôle surprise des impôts. Qui s’en tire ?|{G} : a fait pleurer l’inspecteur. {P} : vend un rein sur Leboncoin.
 Tempête de neige, il faut se réchauffer tout nus. Qui propose en premier ?|{G} : était déjà à poil. {P} : préfère la mort.
-Festival, trois jours, une seule toilette. Qui tient ?|{G} : constipé de compétition. {P} : la tente s’en souvient.
+Festival, trois jours, une seule toilette. Qui tient ?|{G} : une constipation de compétition. {P} : la tente s’en souvient.
 Un fantôme hante la maison. Qui le fait fuir ?|{G} : a juste enlevé ses chaussettes. {P} : a pissé dans les rideaux.
-Enlevés par des extraterrestres. Qui revient ?|{G} : ramené pour cause de mauvaise odeur. {P} : le voyage continue. En profondeur.
-Un combat contre cent canards. Qui gagne ?|{G} : a fini en magret pour douze. {P} : vit dans la mare, sous leurs ordres.
+Enlevés par des extraterrestres. Qui revient ?|{G} : de retour pour mauvaise odeur. {P} : le voyage continue. En profondeur.
+Un combat contre cent canards. Qui gagne ?|{G} : en a fait du magret pour douze. {P} : vit dans la mare, sous leurs ordres.
 Coincés au péage sans un rond. Qui passe ?|{G} : a payé en charme. {P} : y travaille maintenant.
 La fin du monde dans dix minutes. Qui en profite le mieux ?|{G} : trois bières et un tour de magie. {P} : sur messagerie avec la banque.
 Un karaoké devant la mafia. Qui repart vivant ?|{G} : a fait chialer le parrain. {P} : a massacré Céline, et inversement.
-Une chèvre a avalé les clés. Qui les récupère ?|{G} : bras jusqu’au coude, aucun regret. {P} : adopté par la chèvre.
+Une chèvre a avalé les clés. Qui les récupère ?|{G} : bras jusqu’au coude, aucun regret. {P} : vit maintenant chez la chèvre.
 `.trim().split('\n').map((l) => { const [t, f] = l.split('|'); return { t, f }; });
 
 // v ou f | affirmation | explication

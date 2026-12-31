@@ -2,7 +2,7 @@
 import { REGLAGES } from './reglages.js';
 import { el, bouton, entete, panneau, visage } from './dom.js';
 import { aller, retour, reculerVers } from './nav.js';
-import { collection, carteParId, garderCarte, lireProfil, ecrirePartie, lireReglage, garderReglage } from './stockage.js';
+import { collection, carteParId, garderCarte, lireProfil, lirePartie, ecrirePartie, lireReglage, garderReglage } from './stockage.js';
 import { carte, encre } from './cartes.js';
 import { recadrer } from './recadrage.js';
 import { TOUR, POUVOIRS } from './epreuves.js';
@@ -14,6 +14,13 @@ import * as B from './bots.js';
 let K = REGLAGES.solo.courte, equipe = [], brouillon = null;
 const persos = (l) => l.map((c) => c.perso).filter(Boolean);
 const puces = (options, actuel, choisir, libelle) => el('.puces.egales', { role: 'group', 'aria-label': libelle }, options.map(([v, t]) => el('button.puce', { type: 'button', 'aria-pressed': String(v === actuel), onclick: () => choisir(v) }, t)));
+
+/** Une seule partie est gardée : on prévient avant d'écraser celle qui est en pause. */
+function oserLancer(e, lancer) {
+  const s = lirePartie(); if (!s || s.phase === 'fin') return lancer();
+  const p = panneau(e, 'Une partie est en pause', el('p', {}, `${{ soiree: 'Ta soirée', solo: 'Ta partie contre les bots', tour: 'Ton combat dans la tour' }[s.mode]} sera perdue si tu lances celle-ci.`),
+    bouton('rouge.centre', 'Lancer quand même', () => { p.fermer(); e.inert = true; setTimeout(() => { e.inert = false; lancer(); }, 120); }), bouton('gris.centre', 'Annuler', () => p.fermer()));
+}
 
 /* ---------- Équipe (solo et tour) ---------- */
 export function ecranEquipe(e, { mode } = {}) {
@@ -28,7 +35,7 @@ export function ecranEquipe(e, { mode } = {}) {
     cases.replaceChildren(...Array.from({ length: K }, (_, i) => equipe[i] ? carte(equipe[i], { onclick: () => basculer(equipe[i]), 'aria-label': `Retirer ${equipe[i].nom}` }) : el('.carte.place', {}, el('span', {}, i + 1))));
     liste.replaceChildren(el('button.carte.ajout', { type: 'button', onclick: () => aller('carte') }, el('span', {}, el('b', {}, '+'), 'Créer')),
       ...collection().map((c) => { const pris = equipe.some((x) => x.id === c.id); return carte(c, { onclick: () => basculer(c), 'aria-pressed': String(pris), classe: pris ? '.prise' : equipe.length === K ? '.passive' : '' }); }));
-    pied.replaceChildren(equipe.length < K ? bouton('blanc.centre', 'Compléter au hasard', completer) : tour ? bouton('rouge.grand', 'Au combat', () => { const l = equipe; equipe = []; lancerTour(l); reculerVers(1, 'arene'); }) : bouton('rouge.grand', 'Suivant', () => aller('techniques')));
+    pied.replaceChildren(equipe.length < K ? bouton('blanc.centre', 'Compléter au hasard', completer) : tour ? bouton('rouge.grand', 'Au combat', () => oserLancer(e, () => { const l = equipe; equipe = []; lancerTour(l); reculerVers(1, 'arene'); })) : bouton('rouge.grand', 'Suivant', () => aller('techniques')));
   }
   function completer() {
     equipe.push(...B.tirerPersos(K - equipe.length, [...persos(equipe), ...(tour ? [TOUR[etage()][0]] : [])], persos(collection())).map((c) => ({ ...c, pretee: true })));
@@ -60,7 +67,7 @@ export function ecranTechniques(e) {
     ecrirePartie(M.nouvellePartie([joueurMoi, ...B.creerBots(K, persos(equipe), persos(collection()), moi)], { mode: 'solo', taille: K, vies: K === REGLAGES.solo.courte ? REGLAGES.solo.viesCourte : REGLAGES.combat.vies }));
     brouillon = null; equipe = []; reculerVers(1, 'arene');
   }
-  e.append(entete('Tes techniques', retour), el('.noir', {}, el('p.doux', {}, 'Tes cartes en connaissent une dès le départ. Les autres joueurs peuvent te les piquer.'), blocs), el('.pied', {}, msg, bouton('rouge.grand', 'Au combat', lancer)));
+  e.append(entete('Tes techniques', retour), el('.noir', {}, el('p.doux', {}, 'Chaque carte en reçoit une pour cette partie. Les autres joueurs peuvent te les piquer.'), blocs), el('.pied', {}, msg, bouton('rouge.grand', 'Au combat', () => oserLancer(e, lancer))));
 }
 
 /* ---------- Soirée : les joueurs ---------- */
@@ -81,7 +88,7 @@ export function ecranSoiree(e) {
       n < R.joueursMax ? bouton('gris.centre', 'Ajouter un joueur', () => aller('joueur', { i: n })) : '',
       el('h2', {}, 'Cartes par joueur'), puces(R.cartes.map((k) => [k, `${k} cartes`]), f.cartes, (k) => { f.cartes = k; garderSoiree(); peindre(); }, 'Cartes par joueur'),
       el('h2', {}, 'Gages pour le premier éliminé'), puces([['gentil', 'Gentils'], ['crade', 'Crades'], ['chaud', 'Chauds'], ['non', 'Aucun']], f.gage, (g) => { f.gage = g; garderSoiree(); peindre(); }, 'Gages'),
-      n < 4 && n > 1 ? el('p.doux', {}, 'À moins de 4, un jury de bots complète les votes.') : '');
+      n < 4 && n > 1 ? el('p.doux', {}, 'À moins de 4, un jury de bots complète les votes, sauf pour les défis « En vrai ».') : '');
     pied.replaceChildren(manque > 0 ? bouton('rouge.grand.attente', 'Ajoute au moins un pote', () => aller('joueur', { i: n })) : bouton('rouge.grand', 'Suivant', () => { tirage = null; aller('equipes'); }));
   }
   peindre(); e.append(entete('Soirée', retour), hote, pied);
@@ -107,7 +114,7 @@ export function ecranJoueur(e, { i } = {}) {
 
 /* ---------- Soirée : les équipes ---------- */
 let tirage = null;
-const idAmi = (nom) => 'a-' + nom.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-');
+const idAmi = (nom) => 'a-' + [...nom.toLowerCase().normalize('NFC')].map((c) => c.codePointAt(0).toString(36)).join('-');
 function statsAuHasard() { const s = { int: 1, force: 1, res: 1, surn: 1 }, k = Object.keys(s); for (let n = REGLAGES.cartes.pointsStats - 4; n;) { const x = hasard(k); if (s[x] < 9) { s[x]++; n--; } } return s; }
 const carteAmi = (j) => { const id = idAmi(j.nom), deja = carteParId(id); return { ...(deja ?? { id, nom: j.nom, genre: { il: 'homme', elle: 'femme' }[j.pronom] ?? 'agenre', stats: statsAuHasard(), techniques: [], cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, auteur: lireProfil().pseudo, creee: Date.now() }), pronom: j.pronom, photo: j.photo ?? deja?.photo ?? null }; };
 function piocher(pris) {
@@ -136,7 +143,7 @@ export function ecranEquipes(e) {
     ecrirePartie(M.nouvellePartie([...l, ...B.creerJury(n < 4 ? R.jury - (n - 2) : 0, noms)], { mode: 'soiree', taille: f.cartes, vies: R.vies, gage: f.gage }));
     tirage = null; reculerVers(1, 'arene');
   }
-  peindre(); e.append(entete('Les équipes', retour), hote, el('.pied', {}, bouton('rouge.grand', 'C’est parti', lancer)));
+  peindre(); e.append(entete('Les équipes', retour), hote, el('.pied', {}, bouton('rouge.grand', 'C’est parti', () => oserLancer(e, lancer))));
 }
 
 /* ---------- La tour des légendes ---------- */
