@@ -102,8 +102,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 
 /* ---------- Minuit, le 31 ---------- */
 function bonneAnnee() {
-  const b = document.createElement('div'); b.className = 'bonne-annee'; b.innerHTML = '<b></b><span>bande de nazes !</span>'; b.firstChild.textContent = `Bonne année ${new Date().getFullYear()}`;
-  $('appli').append(b); son('victoire'); dire('Bonne année, bande de nazes !'); confettis(180); setTimeout(() => confettis(180), 2500); setTimeout(() => b.remove(), 8000);
+  const b = document.createElement('div'); b.className = 'bonne-annee'; b.innerHTML = '<b></b><span>On fait comme si ça allait changer.</span>'; b.firstChild.textContent = `Bonne année ${new Date().getFullYear()}`;
+  $('appli').append(b); son('victoire'); dire('Bonne année. On fait comme si ça allait changer.'); confettis(180); setTimeout(() => confettis(180), 2500); setTimeout(() => b.remove(), 8000);
 }
 const minuit = new Date(new Date().getFullYear() + 1, 0, 1) - Date.now();
 if (minuit < 864e5) setTimeout(bonneAnnee, minuit + 50);

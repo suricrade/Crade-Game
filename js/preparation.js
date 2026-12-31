@@ -75,7 +75,9 @@ export function ecranTechniques(e) {
 const R = REGLAGES.soiree;
 let fete = null;
 const soiree = () => complet(fete ??= lireReglage('soiree', null) ?? { joueurs: [nouveauJoueur(lireProfil().pseudo, lireProfil().photo)], cartes: 2, gage: 'crade' });
-const complet = (f) => { f.joueurs.forEach((j, i) => { j.classe ??= Object.keys(CLASSES)[i % 5]; j.phrase ??= PHRASES[i % PHRASES.length]; }); return f; };
+/** Textes proposés par les anciennes versions : on les remplace s'ils n'ont pas été écrits par le joueur. */
+const ANCIENS = ['Pet foudroyant', 'Claque de daron', 'Haleine du matin', 'Coup de coude mou', 'Vanne de trop', 'Regard de travers', 'Rot stratégique', 'Dossier de 2009', 'Chaussette sale', 'Gifle surgelée', 'Slip volant', 'Coup de merguez', 'J’ai piscine', 'Larme de crocodile', 'Mauvaise foi', 'Accuser le chien', 'Appeler maman', 'Changer de sujet', 'Se planquer aux chiottes', 'Faire semblant de dormir', 'Appel de la belle-mère', 'Je suis allergique', 'Je suis pas là pour trier des lentilles.', 'Appelez vos mamans.', 'J’ai pas dormi, j’ai pas mangé, j’ai la dalle.', 'Range tes dents, j’arrive.', 'On m’a dit qu’il y avait des chips.', 'J’ai mis un slip propre.', 'Je vais te plier comme une chaise de camping.', 'Ce soir, c’est toi le dessert.', 'J’ai prévenu ta famille.', 'Même mon ombre a peur.', 'Tu sens ça ? Non, c’est moi.', 'Je fais ça pour l’amour du sale.', 'C’est moi le boss final.', 'Tu sens ça ? C’est ta défaite.'];
+const complet = (f) => { f.joueurs.forEach((j, i) => { for (const [k, l] of [['phrase', PHRASES], ['attaque', B.ATTAQUES], ['defense', B.DEFENSES]]) if (ANCIENS.includes(j[k])) j[k] = l[i % l.length]; j.classe ??= Object.keys(CLASSES)[i % 5]; j.phrase ??= PHRASES[i % PHRASES.length]; }); return f; };
 const garderSoiree = () => garderReglage('soiree', fete);
 const nouveauJoueur = (nom = '', photo = null) => ({ nom, photo, pronom: 'iel', classe: Object.keys(CLASSES)[(fete?.joueurs.length ?? 0) % 5], phrase: hasard(PHRASES), attaque: hasard(B.ATTAQUES), defense: hasard(B.DEFENSES) });
 const joueurVu = (j, i) => ({ id: 'h' + i, nom: j.nom, photo: j.photo });

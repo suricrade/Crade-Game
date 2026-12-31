@@ -1,5 +1,5 @@
 // Réseau d'abord (toujours la dernière version), copie locale si pas de connexion.
-const CACHE = 'suricrade-9';
+const CACHE = 'suricrade-10';
 const FICHIERS = ['./', 'css/style.css', 'manifest.webmanifest',
   ...['app', 'reglages', 'stockage', 'recadrage', 'dom', 'nav', 'cartes', 'arene', 'preparation', 'epreuves', 'effets', 'mini', 'journal', 'menu', 'regles', 'textes', 'moteur', 'bots', 'questions', 'personnages'].map((n) => `js/${n}.js`),
   ...['titre', 'gras', 'texte-500', 'texte-700'].map((n) => `fonts/${n}.woff2`),

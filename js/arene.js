@@ -40,7 +40,7 @@ async function garder(...ids) {
     if (!await garderCarte({ ...o, techniques, palmares, titres, cadre, rencontres })) { panneau(ecran, 'Progrès non enregistrés', el('p', {}, 'Ton téléphone a refusé la sauvegarde. Libère de la place, sinon tes victoires ne seront pas gardées.')); return; }
   }
 }
-export function ecranArene(e) { s = lirePartie(); if (!s) return 'menu'; ecran = e; vueActuelle = ''; armees = {}; scene = s.scene ?? null; if (!s.duels && !s.vues.length) s.vues = lireReglage('vues', []); if (s.phase === 'roue' && s.duel.ep) M.annulerEpreuve(s); choix = {}; occupe = false; peindre(); }
+export function ecranArene(e) { s = lirePartie(); if (!s) return 'menu'; ecran = e; vueActuelle = ''; armees = {}; scene = s.scene ?? null; if (!s.duels && !s.vues.length) s.vues = lireReglage('vues2', []); if (s.phase === 'roue' && s.duel.ep) M.annulerEpreuve(s); choix = {}; occupe = false; peindre(); }
 
 /** Enregistre la partie. Si le téléphone est plein, on lâche le dessin du journal, puis on prévient. */
 function sauver() {
@@ -156,7 +156,7 @@ function ambiance(v) {
   if (v === 'flash') { son('flash'); dire('Flash info !', { pitch: 1 }); }
   if (v === 'roue' && !M.humain(s, s.duel.choisit)) choixDuBot();
   if (v === 'chaos') { son('chaos'); secouer(q('.scene'), true); dire(CHAOS[s.duel.chaos][0]); }
-  if (v === 'resultat') setTimeout(() => { const p = q('.perd .porte'); if (!p) return; son(s.duel.res.anim === 2 ? 'prout' : 'coup'); eclabousser(p, 24); secouer(q('.piste')); }, 480);
+  if (v === 'resultat') setTimeout(() => { const p = q('.perd .porte'); if (!p) return; son('coup'); eclabousser(p, 24); secouer(q('.piste')); }, 480);
   if (v === 'ko') setTimeout(() => { son('ko'); dire('K.O. !', { rate: .8 }); eclabousser(q('.piste.ko .porte'), 60); secouer(q('.piste'), true); }, 180);
   if (v === 'fin') { const g = potes() || s.gagnant === 'moi'; son(g ? 'victoire' : 'defaite'); if (g) confettis(); }
 }
@@ -169,7 +169,7 @@ function bandeau() {
     el('button.quitter', { type: 'button', 'aria-label': 'Les règles', onclick: () => ouvrirRegles(ecran) }, el('b', {}, '?')));
 }
 const GOUTTE = 'M10 0C11 12 10 20 14 29 18 38 15 46 10 46S2 38 6 29C10 20 9 12 10 0Z';
-const MOTS = ['PAF', 'SCHLAK', 'PROUT', 'BIM', 'SPLOTCH', 'BAM'];
+const MOTS = ['PAF', 'SCHLAK', 'OUPS', 'BIM', 'SPLOTCH', 'BAM'];
 const foule = () => [el('.foule.loin', {}), el('.foule', {})];
 function piste(coins) { const r = s.duel.res; return el('.piste' + (r ? `.anim-${r.anim}` : ''), {}, el('.rayons', {}), foule(), coins[0], el('span.contre', {}, 'contre'), coins[1], r && el('b.paf' + (r.perdant === s.duel.a ? '.g' : '.d'), {}, MOTS[r.anim])); }
 function coin(cid, { onclick, montre } = {}) {
@@ -206,19 +206,19 @@ function champion() { const c = s.cartes[scene.carte], j = M.joueur(s, s.gagnant
 function vecu(c) {
   const v = c.victimes, J = M.joueur(s, c.proprio), j = nomDe(c.proprio), n = c.entrees, vole = c.origine && c.origine !== c.proprio, moi = j === 'Toi';
   const l = [ // tout ce qui est vrai, du plus savoureux au plus banal ; on avance d'une vanne à chaque entrée
-    vole && v?.includes(j) && `A mis KO ${j}. Embauche immédiate.`,
-    vole && `Volée à ${nomDe(c.origine)}, qui le vit mal.`,
-    vole && v?.length && `${v.length} KO. ${nomDe(c.origine)} regarde ailleurs.`,
-    M.vivantes(s, c.proprio).length === 1 && `Dernière carte de ${moi ? 'ton équipe' : j}. Priez.`,
-    v?.length > 1 ? `${v.length} KO ce soir. Les familles sont prévenues.` : v?.length && `A mangé ${v[0]}. Reprend du pain.`,
-    !moi && !J.bot && J.stats.pertes >= 5 && `${j} a perdu ${J.stats.pertes} vies. Un chat aurait arrêté.`,
-    potes() && s.joueurs.length > 2 && !J.stats.flair && s.duels >= 4 && `${j} : zéro bon vote. Ne lui demandez pas la route.`,
-    J.missions >= 2 && `${j} a réussi ${J.missions} missions. Repensez à ce câlin.`,
-    !moi && !J.bot && J.pieces === 0 && `${j} a 0 pièce. Même le public refuse de prêter.`,
-    n >= 3 && !v?.length && `${n}e entrée, zéro KO. C’est de la figuration.`,
-    n >= 4 && `${n}e entrée. À ce stade, c’est un CDI.`,
+    vole && v?.includes(j) && `A mis KO ${j}. Bosse pour ${j}. On appelle ça une carrière.`,
+    vole && `Volée à ${nomDe(c.origine)}, qui suit une thérapie.`,
+    vole && v?.length && `${v.length} KO. ${nomDe(c.origine)} fait semblant de pas voir.`,
+    M.vivantes(s, c.proprio).length === 1 && `Dernière carte de ${moi ? 'ton équipe' : j}. Prévoyez une tenue sombre.`,
+    v?.length > 1 ? `${v.length} KO ce soir. La police parle d’un profil.` : v?.length && `${v[0]} : affaire classée sans suite.`,
+    !moi && !J.bot && J.stats.pertes >= 5 && `${j} a perdu ${J.stats.pertes} vies. Personne n’ose intervenir.`,
+    potes() && s.joueurs.length > 2 && !J.stats.flair && s.duels >= 4 && `${j} : zéro bon vote. Ses ex confirment.`,
+    J.missions >= 2 && `${j} a réussi ${J.missions} missions. Repensez à ce qu’il s’est passé ce soir.`,
+    !moi && !J.bot && J.pieces === 0 && `${j} a 0 pièce. Le Lydia tourne.`,
+    n >= 3 && !v?.length && `${n}e entrée, zéro KO. On le garde pour la photo.`,
+    n >= 4 && `${n}e entrée. Toujours personne pour l’attendre.`,
   ].filter(Boolean);
-  if (l.length < 2) l.push('Toujours debout. L’enquête continue.', 'Encore là, comme l’odeur du canapé.', 'Le retour que personne n’a demandé.');
+  if (l.length < 2) l.push('Toujours en vie. L’enquête continue.', 'De retour. On avait changé les serrures.', 'Le retour que personne n’a demandé.');
   return l[(n - 2) % l.length];
 }
 /** L'entrée de star : lumière, tête, nom, phrase. */
@@ -233,7 +233,7 @@ const taille = (nom) => Math.max(5, Math.ceil([...nom].length / 2) + 1, ...nom.s
 const affiche = (cid) => { const c = s.cartes[cid], n = c.base ?? c.nom; return el('b', { style: { '--n': taille(n) } }, n, c.suite && el('small', {}, c.suite)); };
 const vueVersus = () => el('button.scene.versus', { type: 'button', onclick: passer }, el('.moitie.g', {}, portrait(s.cartes[s.duel.a]), affiche(s.duel.a)), el('.moitie.d', {}, portrait(s.cartes[s.duel.b]), affiche(s.duel.b)), el('span.vs', {}, 'VS'));
 function vueFlash() {
-  const l = s.joueurs.filter((j) => !j.bot), f = scene, donner = (j) => { j.pieces = Math.max(0, j.pieces + f.course); son(f.course > 0 ? 'piece' : 'prout'); passer(); };
+  const l = s.joueurs.filter((j) => !j.bot), f = scene, donner = (j) => { j.pieces = Math.max(0, j.pieces + f.course); son(f.course > 0 ? 'piece' : 'faux'); passer(); };
   return el('.scene.flash', {}, el('.rayons', {}), el('span.chaos-sur', {}, 'Flash info'), el('h1', {}, f.titre), el('p', {}, f.texte), f.course ? [el('b', {}, f.course > 0 ? 'Qui a gagné ?' : 'Qui a perdu ?'), el('.qui', {}, l.map((j) => el('button', { type: 'button', onclick: () => donner(j) }, visage(j), el('span', {}, j.nom)))), bouton('gris.centre', 'Personne', passer)] : bouton('blanc.centre', 'Noté', passer));
 }
 /* ---------- Fiche d'un joueur : mission secrète, fantôme ---------- */
@@ -333,7 +333,7 @@ function vueDuel() {
       pied = bouton('rouge.grand' + (pret ? '' : '.attente'), 'Dépouiller', () => (pret ? depouiller(v) : ecran.querySelector('.bulletin:not(:has([aria-pressed=true]))')?.scrollIntoView({ block: 'center', behavior: 'smooth' })));
     }
   } else {
-    bas.append(el('p.consigne', {}, { mytho: 'La phrase apparaît, le premier qui répond.', patate: 'Cite un truc, passe le téléphone. Réponse bidon ? Les autres te le rendent.', gueule: 'Chacun son tour. On ne garde que le volume, rien n’est enregistré.', degaine: humains().length === 2 ? 'Téléphone à plat entre vous. Attention aux faux mots.' : 'Ta moitié est en bas. Attention aux faux mots.' }[t] ?? (humains().length === 2 ? 'Posez le téléphone à plat, entre vous deux.' : 'Ta moitié d’écran est en bas.')), (t === 'mytho' && humains().length === 2) || ['patate', 'gueule'].includes(t) ? '' : comparatif(), coups(humains()));
+    bas.append(el('p.consigne', {}, { mytho: 'Répondez chacun de votre côté, en secret.', patate: 'Cite un truc, passe le téléphone. Réponse bidon ? Les autres te le rendent.', gueule: 'Chacun son tour. On ne garde que le volume, rien n’est enregistré.', degaine: humains().length === 2 ? 'Téléphone à plat entre vous. Attention aux faux mots.' : 'Ta moitié est en bas. Attention aux faux mots.' }[t] ?? (humains().length === 2 ? 'Posez le téléphone à plat, entre vous deux.' : 'Ta moitié d’écran est en bas.')), (t === 'mytho' && humains().length === 2) || ['patate', 'gueule'].includes(t) ? '' : comparatif(), coups(humains()));
     pied = bouton('rouge.grand', 'C’est parti', lancerMini);
   }
   const hantise = potes() && !d.demande && aChoisir == null && !ep.ouvert && boutonFantomes(); if (hantise) bas.append(hantise);
@@ -426,7 +426,7 @@ function vueKo() {
   el('.pied', {}, bouton((peutApprendre ? 'gris' : 'rouge') + '.grand', 'Continuer', () => { finDuel(); peindre(); }, peutApprendre && 'Sans rien apprendre'), elimine && s.mode === 'solo' && s.joueurs.filter((x) => M.vivantes(s, x.id).length).length > 1 && bouton('gris.centre', 'Aller direct à la fin', simuler))];
 }
 function finDuel() {
-  M.finDuel(s); garderReglage('vues', s.vues); if (s.phase !== 'fin') return;
+  M.finDuel(s); garderReglage('vues2', s.vues); if (s.phase !== 'fin') return;
   garder(...Object.keys(s.cartes)); if (potes() || s.gagnant === 'moi') scene = { type: 'champion', carte: (M.vivantes(s, s.gagnant).find((c) => c.nom.startsWith(M.joueur(s, s.gagnant).nom)) ?? M.vivantes(s, s.gagnant)[0]).id };
   if (s.mode === 'tour') {
     const n = s.etage, gagne = s.gagnant === 'moi'; if (lireReglage('tour', 0) < TOUR.length) garderReglage('tour', gagne ? n + 1 : n >= 5 ? 5 : 0);
@@ -472,8 +472,8 @@ function palmares() {
   return [top((j) => j.stats.ko, 'Le Boucher', (n) => `${n} KO`), top((j) => j.stats.flair, 'Le Flair', (n) => `${n} bon${n > 1 ? 's' : ''} vote${n > 1 ? 's' : ''}`), top((j) => j.stats.pertes, 'Le Punching-ball', (n) => `${n} vie${n > 1 ? 's' : ''} perdue${n > 1 ? 's' : ''}`), top((j) => j.pieces, 'Le Radin', (n) => `${n} pièce${n > 1 ? 's' : ''} en poche`)];
 }
 function tirerGage(j) {
-  const l = M.melanger(GAGES[s.gage]); let n = 0; son('prout');
-  const texte = el('p.gage', {}, l[0]), p = panneau(ecran, `Gage pour ${j.nom}`, texte, bouton('gris.centre', 'Un autre', () => { texte.replaceWith(Object.assign(texte, { textContent: l[++n % l.length] })); son('prout'); }), bouton('rouge.centre', 'C’est noté', () => { p.fermer(); if (s.phase === 'ko') setTimeout(repeindre, 60); }));
+  const l = M.melanger(GAGES[s.gage]); let n = 0; son('flash');
+  const texte = el('p.gage', {}, l[0]), p = panneau(ecran, `Gage pour ${j.nom}`, texte, bouton('gris.centre', 'Un autre', () => { texte.replaceWith(Object.assign(texte, { textContent: l[++n % l.length] })); son('flash'); }), bouton('rouge.centre', 'C’est noté', () => { p.fermer(); if (s.phase === 'ko') setTimeout(repeindre, 60); }));
 }
 function vueFin() {
   const j = M.joueur(s, s.gagnant), gagne = toi(j.id), heros = M.vivantes(s, j.id), n = `${heros.length} carte${heros.length > 1 ? 's' : ''} debout`, tour = s.mode === 'tour', naze = potes() && s.gage !== 'non' && !s.gageFait && M.joueur(s, s.sorties.find((id) => id !== s.gagnant));

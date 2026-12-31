@@ -16,18 +16,18 @@ const REPUTATIONS = {
   colomb: { cadre: 'pourri', palmares: p(0, 4, 0, -4), titres: [] },
   mozart: { cadre: 'pourri', palmares: p(1, 5, 1, -3), titres: [] },
 };
-const REFUS = ['Même pas en rêve.', 'Débrouille-toi.', 'Tu m’as pris pour qui ?', 'Non, et j’ai adoré dire non.', 'Demande à ta mère.'];
+const REFUS = ['Non. Et ça m’a fait du bien.', 'On est pas si proches.', 'J’en parle à mon avocat.', 'Tu m’as pas répondu en mars.', 'Je peux pas, j’ai pas envie.'];
 const hasard = (l) => l[Math.floor(Math.random() * l.length)];
 const NOMS = ['Gégé', 'Mémé', 'Kévin', 'Roro', 'Brigitte', 'Zézette', 'Jean-Mi', 'Paulette', 'Tonton'] // initiales toutes différentes;
-export const ATTAQUES = ['Pet foudroyant', 'Claque de daron', 'Haleine du matin', 'Coup de coude mou', 'Vanne de trop', 'Regard de travers', 'Rot stratégique', 'Dossier de 2009', 'Croc-en-jambe', 'Chaussette sale', 'Gifle surgelée', 'Slip volant', 'Coup de merguez'];
-export const DEFENSES = ['J’ai piscine', 'Larme de crocodile', 'Mauvaise foi', 'Faire le mort', 'Accuser le chien', 'Certificat médical', 'Appeler maman', 'Changer de sujet', 'Se planquer aux chiottes', 'Faire semblant de dormir', 'Appel de la belle-mère', 'Je suis allergique'];
+export const ATTAQUES = ['Capture d’écran', 'Vocal de 9 minutes', 'Dossier de 2019', 'Vu à 23 h 47', 'Appel masqué', 'Vérité gratuite', 'Main courante', 'Ex en commun', 'Faux avis Google', 'Silence radio', 'Mise en demeure', 'Croc-en-jambe', 'Story sans contexte'];
+export const DEFENSES = ['Je suis en tunnel', 'Mamie morte (encore)', 'Je suis en thérapie', 'Faire le mort', 'Accuser le stagiaire', 'Certificat médical', 'Mode avion', 'C’est ton ressenti', 'Changer de prénom', 'Mon avocat rappelle', 'J’ai pas reçu', 'Pleurer en premier'];
 
 export function carteDePerso(p) {
   return { id: `p-${p.id}-${Math.random().toString(36).slice(2, 8)}`, perso: p.id, nom: p.nom, genre: p.genre, photo: `img/perso/${p.id}.webp`, stats: { ...p.stats }, techniques: [], pronom: p.genre === 'femme' ? 'elle' : 'il', cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, ...structuredClone(REPUTATIONS[p.id] ?? {}), ...lireCarrieres()[p.id] };
 }
 /** Tire n personnages : jamais les interdits, et ceux à éviter seulement s'il en manque. */
 export function tirerPersos(n, interdits = [], eviter = []) {
-  const m = M.melanger(PERSONNAGES.filter((p) => !interdits.includes(p.id)));
+  const m = M.melanger(PERSONNAGES.filter((p) => p.id !== 'tubman' && !interdits.includes(p.id)));
   return [...m.filter((p) => !eviter.includes(p.id)), ...m.filter((p) => eviter.includes(p.id))].slice(0, n).map(carteDePerso);
 }
 /** Techniques toutes prêtes pour un joueur : une attaque, une défense. */

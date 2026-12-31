@@ -7,7 +7,7 @@ export const EPREUVES = {
   baston: { nom: 'La baston', stat: 'force', regle: 'Choisis ton coup en secret.', avance: 'gagne les égalités' },
   marteau: { nom: 'La branlée', stat: 'force', regle: 'Tape l’écran le plus vite possible.', avance: 'part avec de l’avance' },
   jauge: { nom: 'Pile au milieu', stat: 'int', regle: 'Arrête le curseur le plus près du centre.', avance: 'curseur plus lent' },
-  mytho: { nom: 'Le mytho', stat: 'int', regle: 'Vrai ou faux ? Répondez tous les deux. Si vous avez tous les deux bon, le plus rapide gagne.', avance: '2 secondes de moins au chrono' },
+  mytho: { nom: 'Le mytho', stat: 'int', regle: 'Vrai ou faux ? Répondez tous les deux. Si vous avez bon tous les deux, le plus rapide gagne.', avance: '2 secondes de moins au chrono' },
   degaine: { nom: 'La dégaine', stat: 'surn', regle: 'Tire quand tu lis « TIRE ! ». Pas avant.', avance: 'droit à un faux départ' },
   dessin: { nom: 'Le gribouillis', vote: true, reel: true, stat: null, regle: 'Chacun dessine en 25 secondes. Les autres votent pour le meilleur.' },
   patate: { nom: 'La bombe', stat: 'res', regle: 'Cite un truc de la liste, puis passe le téléphone. Ton chrono ne tourne que quand tu l’as.', avance: '4 secondes de plus' },
@@ -30,20 +30,20 @@ export const CLASSES = {
 };
 /** Alter ego : l'autre version d'un pote. [suite du nom, stats, phrase d'entrée] */
 export const ALTERS = {
-  bourre: ['bourré{e}', { int: 2, force: 5, res: 8, surn: 5 }, 'J’suis pas bourré{e}, c’est vous qui penchez.'],
-  rage: ['en rage', { int: 2, force: 9, res: 6, surn: 3 }, 'Qui a touché à mon assiette ? Dénoncez-vous !'],
-  lundi: ['du lundi matin', { int: 3, force: 3, res: 9, surn: 5 }, 'Chut. Faites tous « chut ». Plus fort.'],
-  philo: ['à 3 h du mat’', { int: 9, force: 2, res: 4, surn: 5 }, 'Et si le kebab, c’était nous ?'],
-  possede: ['possédé{e}', { int: 4, force: 5, res: 2, surn: 9 }, 'Donnez-vous la main. La raclette arrive.'],
-  slip: ['en slip', { int: 3, force: 7, res: 7, surn: 3 }, 'Fermez les yeux. Trop tard.'],
+  bourre: ['bourré{e}', { int: 2, force: 5, res: 8, surn: 5 }, 'Je vous aime. Enfin, deux d’entre vous.'],
+  rage: ['en garde à vue', { int: 2, force: 9, res: 6, surn: 3 }, 'Je dirai rien. C’était un accident.'],
+  lundi: ['du lundi matin', { int: 3, force: 3, res: 9, surn: 5 }, 'Je suis là physiquement.'],
+  philo: ['à 3 h du mat’', { int: 9, force: 2, res: 4, surn: 5 }, 'Je relis juste ses messages. Je vais bien.'],
+  possede: ['après le divorce', { int: 4, force: 5, res: 2, surn: 9 }, 'J’ai jamais été aussi bien. J’ai pris la moto.'],
+  slip: ['sur LinkedIn', { int: 3, force: 7, res: 7, surn: 3 }, 'Perdre ce duel m’a beaucoup appris sur le management.'],
 };
-export const PHRASES = ['Je suis pas là pour trier des lentilles.', 'Appelez vos mamans.', 'J’ai pas dormi, j’ai pas mangé, j’ai la dalle.', 'Range tes dents, j’arrive.', 'On m’a dit qu’il y avait des chips.', 'J’ai mis un slip propre.', 'Je vais te plier comme une chaise de camping.', 'Ce soir, c’est toi le dessert.', 'J’ai prévenu ta famille.', 'Même mon ombre a peur.', 'Tu sens ça ? Non, c’est moi.', 'Je fais ça pour l’amour du sale.'];
+export const PHRASES = ['J’ai dit à ma mère que c’était un stage.', 'Mon avocat m’a déconseillé de venir.', 'Je connais personne ici, et ça m’arrange.', 'J’ai déjà perdu pire que toi.', 'Je suis venu{e} pour l’ambiance. Je suis déçu{e}.', 'Si je gagne, vous m’invitez la prochaine fois ?', 'J’ai pas d’amis, j’ai des témoins.', 'Personne ne sait que je suis là. Personne n’a demandé.', 'Je me bats pour mes enfants. J’en ai pas.', 'Mon psy a dit d’essayer un sport.', 'J’ai rien à perdre, on vérifie chaque mois.', 'On m’attend nulle part. Prends ton temps.'].map((x) => x.replace(/\{e\}/g, '·e'));
 
 export const CHAOS = {
-  inverse: ['Le monde à l’envers', 'Celui qui gagne le vote perd une vie. Cherchez pas.'],
-  double: ['Double claque', 'Chaque manche perdue coûte 2 vies.'],
-  vampire: ['Vampires', 'Le gagnant d’une manche récupère une vie. Ça s’arrête à la manche 5.'],
-  subite: ['Mort subite', 'Une seule vie chacun. Ça va piquer.'],
+  inverse: ['Le monde à l’envers', 'Celui qui gagne le vote perd une vie. Comme dans la vraie vie.'],
+  double: ['Double peine', 'Chaque manche perdue coûte 2 vies.'],
+  vampire: ['Héritage', 'Le gagnant d’une manche récupère une vie. Ça s’arrête à la manche 5.'],
+  subite: ['Mort subite', 'Une seule vie chacun. Comme tout le monde.'],
   bourre: ['Tournée générale', 'L’écran tangue, et qui perd une manche boit un coup. De l’eau, ça marche.'],
 };
 export const POUVOIRS = {
@@ -58,7 +58,7 @@ export const TOUR = [
   ['cleopatre', 'star', 'À genoux. Voilà, c’est mieux.'],
   ['casanova', 'star', 'Le jury ? Je les connais tous. Très bien.'],
   ['victoria', 'coriace', 'Nous ne sommes pas amusée.'],
-  ['barbenoire', 'brute', 'J’ai la barbe en feu et toi tu trembles.'],
+  ['barbenoire', 'brute', 'J’ai la barbe en feu. C’est toi qui transpires.'],
   ['henri8', 'coriace', 'J’ai eu six femmes. Devine comment ça finit.'],
   ['gengis', 'brute', 'J’ai conquis plus grand que toi avant le petit-déj.'],
   ['raspoutine', 'ressuscite', 'On a déjà essayé de me tuer. Plusieurs fois.'],
@@ -67,54 +67,54 @@ export const COUPS = { mandale: ['Mandale', 'bas'], bas: ['Coup bas', 'garde'], 
 
 // situation | réponses
 export const EXCUSES = `
-Chopé à poil au rayon surgelés. L’excuse ?|J’avais chaud.|C’est mon enterrement de vie de garçon. Tout seul.|Je compare avec les saucisses.|On m’a dit « venez comme vous êtes ».|C’est vous qui êtes trop habillés.
-Un prout monstrueux dans l’ascenseur. L’excuse ?|Quelqu’un descend ?|J’ai marqué mon territoire.|C’était ça ou exploser.|Vous en voulez un autre ?|C’est du bio.
-La police trouve un cochon dans ta voiture. L’excuse ?|C’est mon avocat.|Il conduit mieux que moi.|On s’aime, laissez-nous.|C’est un chien, il a juste un problème.|Je croyais que c’était mon cousin.
-Pris à renifler les chaussures des invités. L’excuse ?|Je suis sommelier.|Je cherchais la moins pire.|J’ai reconnu ton 43.|Quelqu’un ici a marché dans du bonheur.|J’ai faim.
-Ta belle-mère te trouve dans son lit. L’excuse ?|Je testais le matelas.|Il est encore tiède, merci.|C’est pas ce que vous espérez.|Je cherche mes clés. Depuis hier.|Poussez-vous, vous ronflez.
-Trois heures de retard au mariage. Le tien. L’excuse ?|J’hésitais.|Y avait une promo sur les merguez.|J’ai eu un caca compliqué.|On avait dit lequel, de samedi ?|J’étais déjà au buffet.
-Le gâteau d’anniversaire a disparu, t’as du chocolat partout. L’excuse ?|C’est pas du chocolat.|Je l’ai protégé des guêpes.|Le gosse avait qu’à se lever plus tôt.|Quel gâteau ?|J’ai goûté, il était empoisonné. De rien.
-Tu as liké une photo de 2014 de ton ex à 3 h du matin. L’excuse ?|Mon chat a pris le contrôle.|J’archive.|C’est mon pouce qui est amoureux.|J’étais bourré de bonnes intentions.|Je faisais un sondage.
-T’as vomi dans le sac à main de la cheffe. L’excuse ?|Je voulais personnaliser.|C’était le contenant le plus proche.|Vous aviez dit « lâchez-vous ».|C’est une métaphore de l’entreprise.|Il est mieux comme ça.
-On te retrouve endormi dans la niche du voisin. L’excuse ?|Le chien m’a invité.|Le loyer est imbattable.|Lui, il dort dans mon lit.|Je fais une retraite spirituelle.|Ouaf.
-Ton téléphone sonne en plein enterrement : c’est la danse des canards. L’excuse ?|Il aurait adoré.|C’est pour l’ambiance, on se fait chier.|C’est le mort qui appelle.|Debout tout le monde !|C’était ça ou du zouk.
-Tu t’es fait tatouer « Je taime » sur le front. L’excuse ?|L’apostrophe était en supplément.|C’est du vieux français.|C’est pour quelqu’un qui sait pas lire non plus.|On voit que ça avec une frange ?|J’étais au camping.
-Le dentiste trouve un poil dans tes dents. L’excuse ?|C’est de la barbe à papa.|C’est un souvenir.|J’ai un chat très affectueux.|Laissez-le, il est de la famille.|Vous voulez vraiment savoir ?
-T’as bouché les toilettes de tes beaux-parents. L’excuse ?|Vous comptiez y retourner ?|Faut baptiser la maison.|J’ai laissé un peu de moi.|C’est votre blanquette, pas moi.|Appelez un prêtre.
-Tu te présentes au boulot en peignoir. L’excuse ?|Le télétravail m’a changé.|C’est vendredi quelque part.|J’ai rien dessous, donc on va faire court.|C’est un kimono.|Je démissionne avec classe.
-La douane trouve 40 camemberts dans ta valise. L’excuse ?|Usage personnel.|C’est mon parfum.|Je pars six jours, j’ai prévu large.|C’est pas à moi, je le tiens pour un ami.|Vous voulez goûter ou vous voulez parler ?
-T’as fini torse nu sur la table du mariage. L’excuse ?|On m’a dit « fais comme chez toi ».|La chemise était en location.|C’est le DJ, il me parle.|Quelqu’un devait le faire.|Regardez mes tétons, pas mes erreurs.
-Le prof te surprend à copier sur le cancre. L’excuse ?|Je voulais voir la concurrence.|C’est de la solidarité.|On est nuls, mais à deux.|Je corrigeais.|Il écrit gros.
-On te trouve en train de lécher la vitre d’un kebab fermé. L’excuse ?|Il m’a manqué.|Je goûte avant d’acheter.|C’est une grève de la faim, à l’envers.|Appelez le patron, c’est une urgence.|On s’était dit minuit.
-Tu as envoyé la photo de tes fesses au groupe familial. L’excuse ?|Mamie avait demandé des nouvelles.|C’est un lever de lune.|Filtre raté.|Devinez à qui elles ressemblent ?|Joyeuses fêtes.
-Ton chien porte tes sous-vêtements. L’excuse ?|Ils lui vont mieux.|Il a froid aux couilles.|C’est son tour.|Il part en week-end.|C’est lui qui a commencé.
-T’es resté coincé dans un manège pour enfants. L’excuse ?|J’avais encore des tickets.|L’hélico, c’est mon rêve.|C’est le gosse qui a triché.|Je paye mes impôts, je tourne.|Envoyez du beurre.
+Tu éclates de rire pendant l’enterrement. L’excuse ?|J’ai repensé à lui vivant.|Désolé, c’est nerveux. Et le costume.|Il me doit 200 balles.|C’est pas le bon enterrement.|Vous avez vu le diaporama ?
+La police te demande ce que tu faisais hier soir. L’excuse ?|Pourquoi, vous avez trouvé quoi ?|J’étais avec la victime. Enfin, un ami.|Je dormais. Demandez à personne.|C’est quoi, la bonne réponse ?|Avant ou après minuit ?
+On te trouve dans le lit de ton ex. Il n’est pas là. L’excuse ?|J’ai gardé un double.|Je récupère un pull.|C’est encore mon côté.|On a jamais dit que c’était officiel.|Je pars dès qu’il pleure.
+Tu as oublié ton gosse sur une aire d’autoroute. L’excuse ?|Il voulait de l’indépendance.|Il m’en reste un.|Il a mon numéro.|Je croyais que c’était celui des voisins.|Le trajet était très calme, merci.
+Ton nude est parti sur le groupe de la copropriété. L’excuse ?|Point trois de l’ordre du jour.|C’était pour le syndic.|Vous vouliez plus de transparence.|Qui a répondu « ok » ?|Je vends l’appart, du coup.
+Tu dors pendant qu’on t’annonce une rupture. L’excuse ?|Je pensais que c’était un résumé.|J’étais déjà en deuil.|Réveille-moi pour la garde.|T’as dit « court ».|J’avais lu tes messages, je connais la fin.
+Ta famille découvre ton deuxième foyer. L’excuse ?|Lequel, le deuxième ?|C’est eux, la famille test.|Je voulais vous comparer.|Bon, au moins Noël sera simple.|J’ai le sens du partage.
+Tu as liké une photo de ton ex. De 2014. À 3 h du matin. L’excuse ?|J’enquête.|Mon avocat m’a demandé des preuves.|Je vérifiais qui a vieilli.|C’est le nouveau que je regardais.|Je vais bien. Demandez pas.
+Tu poses un jour pour la mort de ta grand-mère. La quatrième fois. L’excuse ?|Elle s’accroche.|On est une famille recomposée.|Cette fois, c’est la bonne.|Vous voulez voir le corps ?|Elle est là, elle vous passe le bonjour.
+On trouve une pelle et une bâche dans ton coffre. L’excuse ?|Je jardine. La nuit.|C’est vendu par lot.|Vous cherchez qui, exactement ?|C’était déjà là quand il est mort.|J’ai une vie associative.
+Ton historique s’affiche en réunion. L’excuse ?|C’est pour un ami. Il est mort.|On avait dit « partage d’écran ».|C’est l’ordi du service.|Vous aussi, ça vous a surpris ?|Bon. Des questions ?
+Tu as mis « haha » sous un avis de décès. L’excuse ?|J’avais pas lu la fin.|Il aurait mis pareil.|Mon pouce ne fait pas son deuil.|J’ai cru que c’était une promo.|Attendez, il est vraiment mort ?
+Tu arrives bourré à la garde partagée. L’excuse ?|C’est pas mon week-end.|C’est le petit qui conduit.|J’ai fêté le jugement.|J’ai pris un taxi, moi, au moins.|Notez-le, l’avocate adore.
+Ton patron te voit en photo à la plage pendant ton arrêt maladie. L’excuse ?|Le médecin a dit « repos ».|C’est une vieille photo de demain.|Je suis malade ici aussi.|Vous me suivez depuis longtemps ?|C’est mon jumeau. Il est mieux payé.
+Tu demandes l’heure pendant la minute de silence. L’excuse ?|Elle dure plus d’une minute.|J’ai un autre mort à 15 h.|Je chronomètre, c’est du respect.|Vous aussi, vous y pensiez.|Il a toujours aimé que ça avance.
+Tu as dit « toi aussi » au médecin qui t’annonce six mois. L’excuse ?|C’est par politesse.|Il avait pas bonne mine.|Il a ri, lui.|On verra qui rigole.|J’ai pas écouté, c’était long.
+On te surprend à renifler le pull d’un collègue. L’excuse ?|Je voulais savoir s’il va bien.|C’est la même lessive que mon ex.|Je me rapproche de l’équipe.|Vous l’avez pas vu depuis quand, vous ?|C’est le mien, maintenant.
+Le détecteur de mensonges s’affole à ton prénom. L’excuse ?|Je suis en construction.|C’est mon nom de scène.|Question suivante.|On m’a jamais posé la question.|J’ai plusieurs dossiers ouverts.
+Tu as vendu le chien de ton coloc sur Leboncoin. L’excuse ?|Il a cinq étoiles, le chien.|Je t’avais dit que j’étais à découvert.|L’acheteur t’aime bien.|C’était lui ou la console.|Techniquement, il t’a quitté.
+Tu tombes sur ton psy en boîte. Il pleure. L’excuse ?|C’est pas moi, cette fois.|Je lui ai raconté ma semaine.|Il voulait mon avis.|C’est 70 euros, pour lui aussi.|On s’en reparle jeudi.
+On t’entend dire du mal du marié au micro ouvert. L’excuse ?|C’était mon discours.|Je m’échauffais.|Dites-le-lui avant la mairie, alors.|J’ai pas cité de nom. Si ?|Tout le monde hochait la tête.
+Tu te fais prendre à parler seul depuis vingt minutes. L’excuse ?|C’est les seuls qui répondent.|J’étais en appel. Avec moi.|Je prépare mon procès.|On était d’accord, pourtant.|Ne le dites pas à l’autre.
 `.trim().split('\n').map((l) => { const [t, ...r] = l.split('|'); return { t, r }; });
 
 // question | fin ({G} gagne, {P} perd)
 export const SURVIES = `
-Coincés neuf heures dans un ascenseur. Qui bouffe l’autre ?|{P} : finit en barquette, sans couverts. {G} : reprend du genou.
-Attaque de zombies au Super U. Qui s’en sort ?|{P} : a fini au rayon yaourts. {G} : ressort avec des promos.
-Île déserte, une seule noix de coco. Qui la garde ?|{G} : boit à la paille. {P} : parle à un crabe depuis mardi.
-Un taureau lâché dans le salon. Qui reste debout ?|{P} : fait corps avec la télé. {G} : à cheval dessus, avec les rideaux.
-L’avion tombe, un seul parachute. Qui saute avec ?|{G} : atterrit dans une piscine. {P} : a pris le sac de couchage.
-Un ours entre dans la tente. Qui ressort ?|{P} : a dit « bon toutou ». {G} : dort maintenant avec l’ours.
-Une soirée chez les échangistes, par erreur. Qui gère ?|{G} : tient le vestiaire et l’ambiance. {P} : se planque dans le frigo.
-La raclette de l’extrême : 4 kilos par personne. Qui finit ?|{G} : demande s’il reste des patates. {P} : transpire du reblochon.
-Le bateau coule. Qui monte sur la porte ?|{G} : au sec, en position étoile de mer. {P} : « Y avait de la place pour deux ! »
-Repas de Noël avec tonton raciste. Qui survit ?|{G} : a planqué son sonotone. {P} : pleure dans la bûche.
-Perdus en forêt avec une boussole cassée. Qui rentre ?|{G} : a suivi l’odeur du kebab. {P} : vit avec des sangliers.
-Un requin dans la piscine municipale. Qui sort entier ?|{P} : ressort en plusieurs fois. {G} : avait pissé dans l’eau, le requin a fui.
-Contrôle surprise des impôts. Qui s’en tire ?|{G} : a fait pleurer l’inspecteur. {P} : vend un rein sur Leboncoin.
-Tempête de neige, il faut se réchauffer tout nus. Qui propose en premier ?|{G} : était déjà à poil. {P} : préfère la mort.
-Festival, trois jours, une seule toilette. Qui tient ?|{G} : une constipation de compétition. {P} : la tente s’en souvient.
-Un fantôme hante la maison. Qui le fait fuir ?|{G} : a juste enlevé ses chaussettes. {P} : a pissé dans les rideaux.
-Enlevés par des extraterrestres. Qui revient ?|{G} : de retour pour mauvaise odeur. {P} : le voyage continue. En profondeur.
-Un combat contre cent canards. Qui gagne ?|{G} : en a fait du magret pour douze. {P} : vit dans la mare, sous leurs ordres.
-Coincés au péage sans un rond. Qui passe ?|{G} : a suivi un corbillard. {P} : y travaille.
-La fin du monde dans dix minutes. Qui en profite le mieux ?|{G} : résilie enfin la salle de sport. {P} : sur messagerie avec la banque.
-Un karaoké devant la mafia. Qui repart vivant ?|{G} : a fait chialer le parrain. {P} : a massacré Céline, et inversement.
-Une chèvre a avalé les clés. Qui les récupère ?|{G} : bras jusqu’au coude, aucun regret. {P} : vit maintenant chez la chèvre.
+Crash en montagne, plus rien à manger. Qui rentre ?|{G} : a pris du poids. {P} : était, selon {G}, « un peu sec ».
+L’avion tombe, un seul parachute. Qui saute avec ?|{G} : a dit « je te revaudrai ça ». {P} : attend toujours.
+Un tueur dans la maison. Qui s’en sort ?|{P} : a crié « y a quelqu’un ? ». {G} : avait fermé à clé derrière {P}.
+Le radeau ne tient qu’une personne. Qui reste ?|{G} : a organisé un vote à deux. {P} : a perdu, un contre un.
+Garde à vue, chacun dans une pièce. Qui sort libre ?|{G} : a balancé avant qu’on s’assoie. {P} : protégeait {G}.
+La machine qui te maintient en vie est sur une multiprise. Qui tient ?|{G} : a fait le plein de batterie. {P} : quelqu’un avait 4 %.
+Réunion de famille, le testament est lu. Qui ressort gagnant ?|{G} : la maison. {P} : « ma collection de cuillères, et mon pardon ».
+Une secte recrute. Qui en revient ?|{G} : la dirige. {P} : a donné sa voiture et son prénom.
+Dîner avec les deux ex et la nouvelle personne. Qui survit ?|{G} : a commandé un dessert. {P} : les trois ont créé un groupe.
+Prise d’otages, on libère quelqu’un. Qui sort ?|{G} : le ravisseur en pouvait plus. {P} : a sympathisé. Trop.
+Apocalypse. Qui tient le plus longtemps ?|{G} : n’a rien remarqué avant mardi. {P} : est sorti pour filmer.
+Île déserte, un an. Qu’est-ce qu’on retrouve ?|{G} : bronze. {P} : une chaussure, et des versions différentes.
+Un seul respirateur, deux patients. Qui l’a ?|{G} : a de la famille dans le service. {P} : a reçu une carte signée par l’équipe.
+Procès en direct à la télé. Qui est acquitté ?|{G} : a pleuré au bon moment. {P} : a demandé où était la caméra.
+Un ours. Qui rentre au camp ?|{G} : court pas vite, juste plus vite que {P}. {P} : confirme.
+Une semaine sans téléphone. Qui tient ?|{G} : personne l’appelait. {P} : a parlé à la bouilloire dès le lundi.
+Enterrés vivants, une heure d’air. Qui remonte ?|{G} : a demandé à {P} de se taire. {P} : s’est tu.
+Pandémie. Qui passe entre les gouttes ?|{G} : évitait déjà tout le monde. {P} : a voulu faire une dernière soirée.
+La maison brûle. Qui en ressort bien ?|{G} : assuré depuis hier, quelle chance. {P} : est retourné chercher son chargeur.
+Interrogés par la mafia. Qui repart ?|{G} : a un poste, maintenant. {P} : fait partie du nouveau parking.
+Perdus en forêt. Qui retrouve la route ?|{G} : est arrivé seul et a mis du temps à le signaler. {P} : on a gardé une chaise.
+L’IA décide qui est utile. Qui reste ?|{G} : lui dit « merci » depuis le début. {P} : converti en batterie.
 `.trim().split('\n').map((l) => { const [t, f] = l.split('|'); return { t, f }; });
 
 // v ou f | affirmation | explication
@@ -168,165 +168,166 @@ f|Avalé, un chewing-gum reste sept ans dans le ventre.|Faux. Il ressort en quel
 `.trim().split('\n').map((l) => { const [v, t, e] = l.split('|'); return { v: v === 'v', t, e }; });
 
 export const DEFIS = `Le premier qui rit a perdu. Trente secondes, les yeux dans les yeux.
-Le meilleur cri de cochon.
-Imitez un joueur de la soirée. Le plus ressemblant gagne.
-Duel de flamants roses au ralenti. La plus belle mort gagne.
-Draguez la chaise la plus proche. Le plus convaincant gagne.
-Dansez comme tonton à 2 h du mat’. Sans musique.
-Votre meilleure tête de quelqu’un qui a une grosse envie.
+Faites l’éloge funèbre de l’autre. Il écoute.
+Annoncez à l’autre que son chat est mort. Le pire tact gagne.
+Tournez votre vidéo d’excuses d’influenceur. Soupir obligatoire.
+Larguez l’autre avec le ton d’un service client.
+Témoignez contre l’autre, de dos, voix grave.
+Jouez le voisin au 20 h : « quelqu’un de très discret ».
+Vendez votre formation pour devenir riche en dormant.
+Faites un post LinkedIn sur la pire chose qui vous est arrivée.
+Défendez l’autre au tribunal. Il doit finir en prison.
+Annoncez un plan social avec le sourire.
+Imitez un joueur de la soirée. Il a le droit de porter plainte.
+Commentez la vie de l’autre comme un documentaire animalier.
 Racontez votre pire honte. La pire gagne.
-La grimace la plus moche. Trois, deux, un.
-Bras de fer en pleurant d’amour.
-Imitez un bébé qui découvre le citron.
-Vendez votre chaussette au groupe. Le meilleur vendeur gagne.
-Le compliment le plus gênant à la personne en face.
-Chantez « Joyeux anniversaire » comme si c’était une menace.
-Le rire le plus con.
-Mimez votre dernier passage aux toilettes. Sans détails.
-Accouchez d’un meuble suédois.
-Imitez le prout parfait. À la bouche, hein.
-Vendez l’autre joueur comme un frigo.
-Mimez un tigre coincé dans un pull trop petit.
-Parlez comme un GPS en colère pendant quinze secondes.
-Le meilleur slow avec un objet de la pièce.
-Votre pire phrase d’accroche. La plus nulle gagne.
-Défilez comme un mannequin qui a mal au ventre.
-Engueulez-vous en langue des dauphins.
-Expliquez votre métier comme si c’était illégal.`.split('\n');
+Lisez votre dernier message reçu comme une demande de rançon.
+Chantez « Joyeux anniversaire » à quelqu’un que personne n’a appelé.
+Expliquez votre métier. Le jury doit avoir envie de pleurer.
+Croisez votre ex, qui va mieux que vous. Sans parler.
+Vantez-vous d’un truc dont personne ne devrait se vanter.
+Le compliment qui fait le plus de mal à la personne en face.
+Présentez votre dernière année comme une bande-annonce de film triste.
+Faites semblant d’aller bien. Le moins crédible gagne.
+Appelez vos parents pour leur dire ce que vous avez fait. En mime.
+Votre pire phrase d’accroche. Celle qui finit en main courante gagne.
+Lisez les droits de l’autre. Puis ses torts.
+Prononcez les derniers mots d’une appli de rencontre.`.split('\n');
 
-export const DESSINS = `Un caniche en colère
-Le cul d’un babouin
-Ta belle-mère au réveil
-Un pigeon bourré
-La raclette du siècle
-Un prout
-L’adversaire en légume
-Le pire tatouage du monde
-Un cheval vu de derrière
-Dracula aux toilettes
-Une merguez heureuse
-Ton patron en string
-Un chat qui juge
-Le slip de Napoléon
-Un accident de trottinette
-Une licorne au chômage
-Tonton à la plage
-Le voisin au judas
-La gastro
-Un canard mafieux
-L’amour, avec un kebab
-Un bébé très moche
-Un ex en Playmobil
-Un jambon jaloux
-Un œuf en prison
-Un poil dans la soupe`.split('\n');
-export const PATATES = `Des trucs qu’on trouve dans un slip
-Des mots pour dire « pipi »
-Des excuses pour ne pas aller au boulot
-Des trucs qui puent
-Des fromages
-Des insultes sans gros mots
-Des prénoms de beauf
-Des choses à ne pas dire à un enterrement
-Des trucs qu’on fait aux toilettes
-Des mots pour dire « bourré »
-Des cadeaux de merde
+export const DESSINS = `Ta vie sentimentale
+L’adversaire dans dix ans
+La dernière photo avant le drame
+Ton patron quand tu poses des congés
+L’enterrement, vu par le mort
+Le portrait-robot de l’adversaire
+Un clown en garde à vue
+Le psy de l’adversaire
+Un divorce
+Le profil Tinder de la mort
+La famille parfaite, juste avant
+Ce qu’il y a dans la cave
+Un CDI
+Ton ex qui va mieux
+L’avocat commis d’office
+Le banquier qui voit ton compte
+Un anniversaire où personne n’est venu
+L’adversaire à son procès
+Noël chez les gens divorcés
+Un lundi
+La chose que tu regrettes
+Le fantôme d’un forfait salle de sport
+Un chat qui sait tout
+Dieu qui lit tes messages
+Le groupe sans toi
+Un clown à un enterrement`.split('\n');
+export const PATATES = `Des phrases qu’on dit au lit et à un enterrement
+Des red flags
+Des raisons d’être recherché par la police
+Des excuses pour ne pas venir ce soir
+Des façons nulles de mourir
+Des choses à ne pas dire à la barre
+Des trucs qui coûtent plus cher qu’un gosse
+Des mensonges qu’on met sur un CV
+Des façons polies de dire « ta gueule »
+Des choses à ne pas chercher sur Google au boulot
 Des raisons de se faire larguer
-Des trucs mous
-Des animaux moches
-Des choses qu’on cache à sa mère
-Des trucs qu’on trouve sous un canapé
-Des chansons de fin de mariage
-Des mots pour dire « seins »
-Des surnoms de zizi
-Des métiers qu’on ne fait pas nu
-Des trucs à ne pas dire sous la couette
-Des phrases de drague pourries
-Des trucs de radin
-Des bruits du corps
-Des trucs trop petits
-Des choses interdites dans un avion
-Des mots pour dire « fesses »
-Des trucs qu’on regrette le lendemain`.split('\n');
-export const GUEULES = `Crie comme si t’avais marché sur un Lego.
-Le plus gros rot. Ou son imitation.
-Hurle le nom d’un fromage.
-Fais la chèvre. En colère.
-Le cri de Tarzan, version gastro.
-Annonce la raclette, façon but.
-Engueule ton chien imaginaire.
-Fais l’âne déçu.
-Ton meilleur orgasme de théâtre. Faut que ça porte.
-Appelle ton pote à l’autre bout du camping.
-Fais la bouilloire trahie.
-Le démarrage d’une vieille mobylette.
-Imite un coq qui a mal dormi.
-Crie « À TABLE ! » comme mamie.`.split('\n');
+Des trucs qu’on trouve chez un tueur en série
+Des phrases d’ex toxique
+Des trucs à ne pas dire au premier rendez-vous
+Des objets qui pourraient servir d’arme
+Des choses à dire à quelqu’un qu’on a oublié
+Des trucs pour lesquels t’aurais dû t’excuser
+Des métiers de quelqu’un qui va te décevoir
+Des trucs qu’on efface avant de prêter son téléphone
+Des noms de groupe WhatsApp gênants
+Des signes que ton couple est mort
+Des choses à ne pas crier dans un avion
+Des dernières volontés débiles
+Des trucs qu’on fait quand on est seul
+Des épisodes de « Faites entrer l’accusé »
+Des choses qu’on ne dit pas à sa mère
+Des cadeaux qui veulent dire « je m’en fous »
+Des trucs qui finissent en dépôt de plainte`.split('\n');
+export const GUEULES = `Crie comme si t’avais vu ton relevé de compte.
+Engueule quelqu’un qui a mis « vu ».
+Hurle ta démission.
+Fais le témoin qui a « rien vu, mais tout entendu ».
+Crie le prénom de ton ex. Comme un avertissement.
+Rire de méchant qui vient de toucher l’héritage.
+Crie « c’est pas ce que tu crois ».
+Pleure plus fort que la famille.
+Fais l’alarme de quelqu’un qui avait pourtant prévenu.
+Réponds enfin à ta belle-famille.
+Crie « objection » sans savoir pourquoi.
+Annonce ton célibat à tout l’immeuble.
+Crie comme quelqu’un qui a dit « ça va » toute l’année.
+Le cri de la dernière personne en vie.`.split('\n');
 export const LEURRES = ['TARTE !', 'TIROIR !', 'TIRELIRE !', 'TITI !', 'TIBIA !', 'TRIPE !', 'PIRE !', 'TIREZ-VOUS !', 'TIÈDE !', 'CIRE !', 'TIRAMISU !', 'SATIRE !'];
 /** Missions secrètes : à réussir en douce pendant la soirée. */
-export const MISSIONS = `Fais dire « fromage » à quelqu’un.
+export const MISSIONS = `Fais dire « je suis désolé » à quelqu’un qui n’a rien fait.
 Fais-toi servir à boire sans le demander.
-Fais croire à quelqu’un qu’il a un truc entre les dents.
-Place le mot « brouette » dans une phrase, l’air de rien.
-Obtiens un câlin.
-Fais bâiller quelqu’un.
-Fais chanter quelqu’un, même trois mots.
-Fais saluer le frigo à un pote.
-Fais rire quelqu’un sans dire un mot.
+Fais croire à quelqu’un qu’on parlait de lui.
+Place « comme disait mon avocat » dans une phrase.
+Obtiens un câlin. Dis « merci, j’en avais besoin ». Rien de plus.
+Fais dire « c’est pas moi » à quelqu’un.
+Fais avouer à quelqu’un un message auquel il n’a jamais répondu.
+Soupire trois fois jusqu’à ce qu’on te demande si ça va. Réponds « laisse ».
+Demande à quelqu’un s’il a perdu du poids, l’air inquiet.
 Appelle quelqu’un par un mauvais prénom trois fois sans te faire griller.
 Fais lever deux personnes en même temps.
-Récupère un objet qui n’est pas à toi et garde-le jusqu’à la fin.
-Fais imiter un phoque à un pote.
+Garde un objet qui n’est pas à toi jusqu’à la fin de la soirée.
+Parle de quelqu’un au passé pendant qu’il est là.
 Lance un applaudissement général.
-Fais dire « j’ai chaud » ou « j’ai froid » à quelqu’un.
-Convaincs quelqu’un de sentir ton verre.
-Copie les gestes de ton voisin pendant une manche entière.
+Fais regarder l’heure à quelqu’un.
+Dis « je préfère pas en parler » sans qu’on t’ait rien demandé.
+Présente tes condoléances à quelqu’un, sans expliquer.
 Fais répéter la même phrase trois fois à quelqu’un.
 Fais avouer un truc gênant à quelqu’un.
 Fais regarder le plafond à trois personnes.
-Glisse « comme disait mon proctologue » dans la conversation.
-Fais admirer une chips à quelqu’un, comme au Louvre.`.split('\n');
+Prends une photo de groupe sans prévenir une personne qu’elle n’est pas dessus.
+Commence une phrase par « sans jugement » et juge.`.split('\n');
 /** Flash info : défi éclair pour toute la table. [consigne, pièces] */
 export const COURSES = [
-  ['Le dernier à bercer un objet perd 1 pièce.', -1], ['Le premier à ramener une fourchette gagne 2 pièces.', 2], ['Le dernier, un doigt sur le nez, perd 1 pièce.', -1],
-  ['Le premier à enlever une chaussette gagne 2 pièces.', 2], ['Le dernier à faire le mort perd 1 pièce.', -1], ['Le premier à consoler un meuble gagne 2 pièces.', 2],
-  ['Le dernier à faire la poule perd 1 pièce.', -1], ['Le premier qui fait rire quelqu’un gagne 2 pièces.', 2], ['Le dernier à lever les deux pieds du sol perd 1 pièce.', -1],
-  ['Le premier à sauter comme un toast gagne 2 pièces.', 2],
+  ['Le dernier à lever les mains en l’air, comme à une descente de police, perd 1 pièce.', -1], ['Le premier à montrer un message laissé en « vu » gagne 2 pièces.', 2],
+  ['Le dernier à pointer celui qui finira seul perd 1 pièce.', -1], ['Le premier à sortir une vieille photo honteuse de lui gagne 2 pièces.', 2],
+  ['Le dernier à s’allonger, mains croisées comme au funérarium, perd 1 pièce.', -1], ['Le premier à faire un compliment sans avoir l’air de mentir gagne 2 pièces.', 2],
+  ['Le dernier à regarder son téléphone pour éviter la conversation perd 1 pièce.', -1], ['Le premier à annoncer son nombre de mails non lus gagne 2 pièces.', 2],
+  ['Le dernier à faire semblant de pleurer perd 1 pièce.', -1], ['Le premier à quitter la pièce sans dire au revoir gagne 2 pièces.', 2],
 ];
 
 export const GAGES = {
-  gentil: `Parle avec un accent jusqu’à la prochaine partie.
-Fais l’éloge funèbre de ta chaussette.
-Imite une poule pendant vingt secondes.
-Tu es serveur : une tournée d’eau pour tout le monde.
-Présente la météo de ton slip, avec les gestes.
-Chante le refrain choisi par le groupe.
-Fais dix squats en criant « merci chef ».
-Garde un objet en équilibre sur la tête pendant deux minutes.
+  gentil: `Parle de toi au passé jusqu’à la prochaine partie.
+Fais ton propre éloge funèbre. Trente secondes, avec de l’émotion.
+Fais une critique une étoile de cette soirée, à voix haute.
+Présente tes excuses au groupe. Tu sais pourquoi.
+Donne la météo de ta vie sentimentale.
+Chaque fois qu’on te parle, réponds d’abord « sans mon avocat ? ». Dix minutes.
+Fais un discours de remerciements pour un prix que tu n’as pas eu.
+Lis ton dernier message envoyé comme au journal de 20 h.
 Tu ne dis plus « oui » ni « non » pendant cinq minutes.
-Parle de toi à la troisième personne jusqu’à la prochaine partie.`.split('\n'),
-  crade: `Sens la chaussette de ton voisin et décris-la comme un grand vin.
-Mange une cuillère de ce que le groupe a mélangé. Du mangeable, bande de fous.
-Mets tes chaussettes sur tes mains jusqu’à la prochaine partie.
-Raconte ta pire histoire de toilettes.
-Fais un bruit de prout chaque fois que quelqu’un dit ton prénom. Dix minutes.
-Lèche ton coude. Ou essaie jusqu’à ce qu’on en ait marre.
+Commente tout ce que tu fais avec une voix de documentaire. Cinq minutes.`.split('\n'),
+  crade: `Montre la pire photo de toi dans ton téléphone.
+Lis à voix haute ta dernière recherche internet. Ou avoue pire.
+Laisse le groupe écrire ta bio Tinder. Tu la lis à voix haute.
+Révèle ton temps d’écran. Tout le monde a le droit de se taire.
+Raconte la dernière fois où tu as pleuré. Avec les détails gênants.
 Laisse le groupe te coiffer. Tu gardes ça une heure.
-Renifle l’aisselle d’un volontaire et mets une note sur dix.
-Mange un truc sans les mains.
-Montre la photo la plus moche de ton téléphone.
-Décris ton pire vomi comme une recette de cuisine.
-Enfile ton haut à l’envers jusqu’à la fin de la soirée.`.split('\n'),
+Sens la chaussette d’un volontaire et décris-la comme un grand vin.
+Dis combien tu as sur ton compte. Ou fais dix pompes de pauvre.
+Raconte le pire mensonge de ton CV.
+Chaque joueur te dit un défaut. Tu réponds seulement « c’est noté ».
+Montre la dernière photo que tu as prise. Assume.
+Avoue un truc que tu as fait et mis sur le dos d’un autre.`.split('\n'),
   chaud: `Raconte ton pire râteau, sans rien cacher.
-Donne une note de 1 à 10 à ta vie sexuelle. Justifie.
-Fais une déclaration d’amour enflammée à la personne à ta gauche.
-Danse collé-serré avec un volontaire. Ou avec le frigo.
+Donne une note sur dix à ta vie sexuelle. Le groupe peut demander un justificatif.
 Lis ton dernier message envoyé avec une voix sensuelle.
 Avoue ton crush le plus honteux.
-Fais un défilé très sexy. Habillé, on n’a rien demandé.
 Raconte ton pire moment au lit. Sans donner de nom.
-Dis qui ici ferait le meilleur ex. Et le pire.
-Mime ta technique de drague sur un coussin.
+Dis qui ici ferait le pire ex. Argumente.
+Laisse le groupe résumer ta vie amoureuse en un titre de film.
+Raconte la rupture où c’était clairement ta faute.
 Révèle la chose la plus bizarre qui t’a déjà excité.
+Fais une déclaration d’amour au frigo. Il a plus de répondant que tes ex.
+Dis à quel ex tu répondrais encore ce soir. Initiales acceptées.
 Envoie « Tu me manques » à un contact choisi par le groupe. Tu as le droit de refuser et d’avouer un secret.`.split('\n'),
 };

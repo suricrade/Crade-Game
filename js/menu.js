@@ -13,14 +13,14 @@ import { QUESTIONS } from './questions.js';
 import { ouvrirRegles } from './regles.js';
 
 const RYTHME = 4200;
-const REACTIONS = ['Évidemment.', 'T’es dur.', 'On est tous d’accord.', 'Quelle violence.', 'C’était pas serré.', 'Sa mère pense pareil.', 'Dossier classé.', 'Aucun respect.'];
+const REACTIONS = ['Sans hésiter.', 'Il y avait des signes.', 'Sa mère a voté pareil.', 'Dossier classé.', 'C’est noté au dossier.', 'On le savait tous.', 'La famille confirme.', 'Tu projettes un peu, non ?'];
 let minuteur = null;
 export function ecranMenu(e) {
   clearTimeout(minuteur);
   const profil = lireProfil(), mes = collection(), encours = lirePartie(), enPause = encours && encours.phase !== 'fin';
-  const affiche = el('.affiche', {}), courtes = QUESTIONS.filter((q) => q.texte.length < 46);
+  const affiche = el('.affiche', {}), courtes = QUESTIONS.filter((q) => q.texte.length < 68);
   let pile = [], questions = [], occupe = false;
-  const piocher = () => { if (pile.length < 2) pile = melanger([...mes, ...melanger(PERSONNAGES).slice(0, 14).map(carteDePerso)]); return pile.pop(); };
+  const piocher = () => { if (pile.length < 2) pile = melanger([...mes, ...melanger(PERSONNAGES.filter((x) => x.id !== 'tubman')).slice(0, 14).map(carteDePerso)]); return pile.pop(); };
   function duel() {
     if (!e.isConnected || !affiche.isConnected) return;
     if (!questions.length) questions = melanger(courtes);
@@ -37,7 +37,7 @@ export function ecranMenu(e) {
     occupe = true; clearTimeout(minuteur);
     const [g, d] = affiche.querySelectorAll('.gauche,.droite'); if (!g) return;
     (i ? d : g).classList.add('vainqueur'); (i ? g : d).classList.add('ejecte');
-    if (moi) { son(Math.random() < .3 ? 'prout' : 'coup'); eclabousser(i ? g : d, 28); secouer(affiche); }
+    if (moi) { son('coup'); eclabousser(i ? g : d, 28); secouer(affiche); }
     if (moi) affiche.querySelector('.astuce').replaceWith(el('p.astuce.reaction', {}, hasard(REACTIONS)));
     minuteur = setTimeout(duel, moi ? 1200 : 900);
   }
