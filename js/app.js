@@ -3,7 +3,8 @@ import { lireProfil, ecrireProfil, ouvrirCollection } from './stockage.js';
 import * as nav from './nav.js';
 import { ecranCollection, ecranFiche, ecranCarte } from './cartes.js';
 import { ecranMenu, arreterMenu } from './menu.js';
-import { ecranEquipe, ecranTechniques, ecranArene } from './partie.js';
+import { ecranEquipe, ecranTechniques, ecranSoiree, ecranJoueur, ecranEquipes, ecranTour } from './preparation.js';
+import { ecranArene } from './arene.js';
 import { recadrer, fermerRecadrage } from './recadrage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,7 +13,7 @@ let photo = null, courant = 'ouverture';
 
 /* ---------- Écrans ---------- */
 // Écrans construits à la demande : chacun remplit sa section, ou renvoie le nom d'un autre écran.
-const RENDUS = { menu: ecranMenu, collection: ecranCollection, fiche: ecranFiche, carte: ecranCarte, equipe: ecranEquipe, techniques: ecranTechniques, arene: ecranArene };
+const RENDUS = { menu: ecranMenu, collection: ecranCollection, fiche: ecranFiche, carte: ecranCarte, equipe: ecranEquipe, techniques: ecranTechniques, soiree: ecranSoiree, joueur: ecranJoueur, equipes: ecranEquipes, tour: ecranTour, arene: ecranArene };
 for (const nom of Object.keys(RENDUS)) { const e = document.createElement('section'); e.className = 'ecran'; e.id = nom; e.hidden = true; $('appli').insertBefore(e, $('recadrage')); }
 
 function montrer(nom) {
@@ -29,8 +30,13 @@ function montrer(nom) {
   nouveau.hidden = false; nouveau.scrollTop = 0;
   ancien.classList.remove('actif'); nouveau.classList.add('actif'); // le nouveau apparaît par-dessus l'ancien
   setTimeout(() => { if (!ancien.classList.contains('actif')) { ancien.hidden = true; if (RENDUS[ancien.id]) ancien.replaceChildren(); } }, 300);
-  courant = nom;
+  courant = nom; balayer(ancien);
   if (ancien !== $('ouverture')) { nouveau.inert = true; setTimeout(() => { nouveau.inert = false; }, REGLAGES.antiDoubleTapMs); }
+}
+/** Coup de pinceau noir qui balaie l'écran quand on change de page. */
+function balayer(ancien) {
+  if (ancien === $('ouverture')) return;
+  $('balai')?.remove(); const b = document.createElement('div'); b.id = 'balai'; $('appli').append(b); b.addEventListener('animationend', () => b.remove());
 }
 function naviguer() {
   const voulu = nav.nomVoulu();

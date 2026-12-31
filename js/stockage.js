@@ -12,7 +12,7 @@ export const lireProfil = () => (profil ??= lire(CLE));
 export function ecrireProfil(p) { const ok = ecrire(CLE, p); if (ok) profil = p; return ok; }
 
 /* Partie en cours */
-export const lirePartie = () => { const s = lire('crade.partie'); return s?.v === 2 ? s : null; }; // ancienne version : on repart de zéro
+export const lirePartie = () => { const s = lire('crade.partie'); return s?.v === 3 ? s : null; }; // ancienne version : on repart de zéro
 export const ecrirePartie = (s) => ecrire('crade.partie', s);
 
 /* Carrière des personnages des bots : cadres, titres et palmarès évoluent d'une partie à l'autre */
@@ -28,6 +28,10 @@ export function garderCarrieres(cartes) {
   }
   ecrire('crade.carrieres', carrieres);
 }
+
+/* Petits réglages et mémoire : joueurs de la soirée, étage de la tour, son */
+export const lireReglage = (nom, defaut) => lire('crade.' + nom) ?? defaut;
+export const garderReglage = (nom, v) => ecrire('crade.' + nom, v);
 
 /* Collection : IndexedDB (assez de place pour les photos), avec copie en mémoire */
 let base = null; const cartes = new Map();
@@ -50,6 +54,11 @@ const ecrireCarte = (c) => new Promise((ok, non) => {
   const t = base.transaction('cartes', 'readwrite'); t.objectStore('cartes').put(c);
   t.oncomplete = ok; t.onerror = t.onabort = () => non(t.error);
 });
+export async function supprimerCarte(id) {
+  cartes.delete(id);
+  const efface = () => new Promise((ok, non) => { const t = base.transaction('cartes', 'readwrite'); t.objectStore('cartes').delete(id); t.oncomplete = ok; t.onerror = t.onabort = () => non(t.error); });
+  try { await efface(); } catch { try { base = await ouvrirBase(); await efface(); } catch {} }
+}
 /** Renvoie false si la carte n'a pas pu être enregistrée. */
 export async function garderCarte(c) {
   try { await ecrireCarte(c); } catch {

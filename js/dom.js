@@ -21,7 +21,7 @@ export function svg(classe, boite, d) {
 export const bouton = (classes, texte, onclick, sous) => el('button.trait.' + classes, { type: 'button', onclick }, el('b', {}, texte), sous && el('i', {}, sous));
 const FLECHE = 'M46 13C34 15 24 15 13 14L22 4 17 1 1 16 17 31 21 27 13 19C25 20 35 20 47 18Z';
 export const entete = (titre, retour, droite) => el('header.barre', {}, el('button.retour', { type: 'button', 'aria-label': 'Retour', onclick: retour }, svg('', '0 0 48 32', FLECHE)), el('h1', {}, titre), droite);
-export const visage = (j, plus = '') => el('span.visage' + (j.bot ? '.' + j.id : '') + plus, { title: j.nom }, j.photo ? el('img', { src: j.photo, alt: '' }) : el('b', {}, [...j.nom.replace(/^(le|la|les) /i, '')][0]));
+export const visage = (j, plus = '') => el('span.visage' + (j.id && j.id !== 'moi' ? '.' + j.id : '') + plus, { title: j.nom }, j.photo ? el('img', { src: j.photo, alt: '' }) : el('b', {}, [...j.nom.replace(/^(le|la|les) /i, '')][0]));
 
 /** Panneau qui monte du bas. Renvoie { fermer, remplir(titre, ...contenu) }. */
 export function panneau(ecran, titre, ...contenu) {

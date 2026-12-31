@@ -1,8 +1,8 @@
 // Les cartes : apparence, création, collection, fiche.
 import { REGLAGES } from './reglages.js';
-import { el, bouton, entete } from './dom.js';
+import { el, bouton, entete, panneau } from './dom.js';
 import { aller, retour } from './nav.js';
-import { collection, carteParId, garderCarte, lireProfil } from './stockage.js';
+import { collection, carteParId, garderCarte, supprimerCarte, lireProfil } from './stockage.js';
 import { recadrer } from './recadrage.js';
 import { CADRES, EFFETS, EFFETS_CADRES, nomTitre } from './textes.js';
 import { niveau, palmaresNeuf } from './moteur.js';
@@ -12,7 +12,7 @@ export const STATS = { int: 'Intelligence', force: 'Force physique', res: 'Rési
 const GENRES = { homme: 'Homme', femme: 'Femme', bigenre: 'Bigenre', agenre: 'Agenre', extraterrestre: 'Extraterrestre', chose: 'Chose' };
 
 export function carte(c, { classe = '', onclick, ...props } = {}) {
-  return el((onclick ? 'button' : 'div') + '.carte.cadre-' + (c.cadre ?? 'normal') + (c.photo ? '' : '.sans-photo') + classe, { onclick, type: onclick && 'button', ...props },
+  return el((onclick ? 'button' : 'div') + '.carte.cadre-' + (c.cadre ?? 'normal') + (c.photo ? '' : '.sans-photo.fond' + [...c.nom].reduce((t, x) => t + x.codePointAt(0), 0) % 4) + classe, { onclick, type: onclick && 'button', ...props },
     el('span.carte-photo', {}, c.photo && el('img', { src: c.photo, alt: '', draggable: false, decoding: 'sync' }),
       el('span.carte-nom', { style: { '--n': tailleNom(c.nom), '--m': plusLong(c.nom) } }, c.photo ? c.nom : coupable(c.nom))));
 }
@@ -56,19 +56,21 @@ export function ecranFiche(e, { id } = {}) {
     el('h2', {}, 'Stats'), barres(c.stats),
     el('h2', {}, `Techniques ${c.techniques.length} sur ${REGLAGES.cartes.techniquesMax}`),
     c.techniques.length ? c.techniques.map((t) => technique(t)) : el('p.doux', {}, 'Une carte apprend en gagnant des duels.'),
-    faits && [el('h2', {}, 'Le savais-tu ?'), faits.map((f) => el('p', {}, f))]));
+    faits && [el('h2', {}, 'Le savais-tu ?'), faits.map((f) => el('p', {}, f))],
+    el('.deux', {}, bouton('gris.centre', 'Modifier', () => aller('carte', { id })), bouton('gris.centre', 'Supprimer', () => { const q = panneau(e, `Supprimer ${c.nom} ?`, el('p', {}, 'Cette carte et son palmarès disparaissent pour de bon.'), bouton('rouge.centre', 'Supprimer', async () => { await supprimerCarte(id); q.fermer(); setTimeout(retour, 60); }), bouton('gris.centre', 'Annuler', () => q.fermer())); }))));
 }
 
 /* ---------- Création ---------- */
-export function ecranCarte(e) {
+export function ecranCarte(e, { id } = {}) {
+  const ancienne = carteParId(id);
   const R = REGLAGES.cartes, cles = Object.keys(STATS);
-  const b = { photo: null, nom: '', genre: null, pronom: null, stats: Object.fromEntries(cles.map((k) => [k, R.pointsStats / cles.length])) };
+  const b = { photo: ancienne?.photo ?? null, nom: ancienne?.nom ?? '', genre: ancienne?.genre ?? null, pronom: ancienne?.genre === 'chose' ? ancienne.pronom : null, stats: { ...(ancienne?.stats ?? Object.fromEntries(cles.map((k) => [k, R.pointsStats / cles.length]))) } };
   const apercu = el('label.photo-carte', {}), msg = el('p.message', { role: 'status' }), reste = el('b.reste', {});
   const fichier = el('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choisir une photo', onchange: async () => {
     const f = fichier.files[0]; fichier.value = ''; if (!f) return; msg.textContent = '';
     try { const r = await recadrer(f, R.photo); if (r) { b.photo = r; peindre(); } } catch { msg.textContent = 'Photo illisible. Essaie avec une autre.'; }
   } });
-  const nom = el('input', { type: 'text', id: 'carte-nom', maxLength: R.nomMax, placeholder: 'Son nom', autocomplete: 'off', autocapitalize: 'words', autocorrect: 'off', spellcheck: false, enterkeyhint: 'done', oninput: lireNom, onchange: lireNom, onkeydown: (ev) => { if (ev.key === 'Enter') nom.blur(); } });
+  const nom = el('input', { type: 'text', id: 'carte-nom', value: b.nom, maxLength: R.nomMax, placeholder: 'Son nom', autocomplete: 'off', autocapitalize: 'words', autocorrect: 'off', spellcheck: false, enterkeyhint: 'done', oninput: lireNom, onchange: lireNom, onkeydown: (ev) => { if (ev.key === 'Enter') nom.blur(); } });
   // Pendant la frappe, seul le texte de l'aperçu change : reconstruire la carte à chaque lettre gêne le clavier de l'iPhone.
   function lireNom() {
     b.nom = nom.value.trim().replace(/\s+/g, ' '); msg.textContent = '';
@@ -83,8 +85,8 @@ export function ecranCarte(e) {
   }
   const invite = el('span.invite', {});
   apercu.append(invite, fichier);
-  const pronoms = el('.puces', { hidden: true, role: 'group', 'aria-label': 'Pronom' });
-  const puces = (hote, liste, cle, suite) => hote.append(...Object.entries(liste).map(([v, t]) => el('button.puce', { type: 'button', 'aria-pressed': 'false', onclick: (ev) => {
+  const pronoms = el('.puces', { hidden: b.genre !== 'chose', role: 'group', 'aria-label': 'Pronom' });
+  const puces = (hote, liste, cle, suite) => hote.append(...Object.entries(liste).map(([v, t]) => el('button.puce', { type: 'button', 'aria-pressed': String(b[cle] === v), onclick: (ev) => {
     b[cle] = v; msg.textContent = ''; [...hote.children].forEach((x) => x.setAttribute('aria-pressed', x === ev.currentTarget)); suite?.();
   } }, t)));
   const genres = el('.puces', { role: 'group', 'aria-label': 'Genre' });
@@ -108,11 +110,11 @@ export function ecranCarte(e) {
     if (souci) { msg.textContent = souci; return; }
     occupe = true;
     const pronom = b.genre === 'chose' ? b.pronom : { homme: 'il', femme: 'elle', extraterrestre: 'il' }[b.genre] ?? 'iel';
-    const ok = await garderCarte({ ...b, pronom, id: 'c-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), techniques: [], cadre: 'normal', palmares: palmaresNeuf(), titres: [], rencontres: {}, auteur: lireProfil().pseudo, creee: Date.now() });
+    const ok = await garderCarte(ancienne ? { ...ancienne, ...b, pronom } : { ...b, pronom, id: 'c-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), techniques: [], cadre: 'normal', palmares: palmaresNeuf(), titres: [], rencontres: {}, auteur: lireProfil().pseudo, creee: Date.now() });
     if (ok) retour(); else { occupe = false; msg.textContent = 'Ton téléphone refuse la sauvegarde. Libère de la place ou quitte la navigation privée.'; }
   }
   peindre(); compter();
-  e.append(entete('Nouvelle carte', retour), el('.noir', {},
+  e.append(entete(ancienne ? 'Modifier la carte' : 'Nouvelle carte', retour), el('.noir', {},
     el('.identite', {}, apercu, el('div', {}, el('label.titre-champ', { htmlFor: 'carte-nom' }, 'Nom'), el('.champ', {}, nom), el('p.titre-champ', {}, 'Genre'), genres, pronoms)),
-    el('p.titre-champ', {}, 'Stats ', reste), curseurs), el('.pied', {}, msg, bouton('rouge.grand', 'Créer la carte', enregistrer)));
+    el('p.titre-champ', {}, 'Stats ', reste), curseurs), el('.pied', {}, msg, bouton('rouge.grand', ancienne ? 'Enregistrer' : 'Créer la carte', enregistrer)));
 }

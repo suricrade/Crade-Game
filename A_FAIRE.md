@@ -17,8 +17,15 @@ Avant chaque présentation : passage de l'agent critique, puis corrections. Puis
 - [x] Bots : votent, utilisent et apprennent des techniques ; ils ne volent pas
 - [x] Refonte : textes plus petits, tout visible, menu animé, partie courte (3 cartes, 2 vies) ou longue (5 cartes, 3 vies)
 - [x] Corrigé : impossible d'écrire le nom d'une carte ou d'une technique
-- [ ] À décider : une technique de départ par carte, palmarès gagné contre les bots compté ou non
-- [ ] À proposer : supprimer ou modifier une carte de la collection
+- [x] Une technique de départ par carte ; modifier et supprimer une carte
+- [ ] À décider : palmarès gagné contre les bots compté ou non une fois en ligne
+
+## Grosse mise à jour « soirée »
+- [x] Soirée de 2 à 6 sur un seul téléphone, gages, palmarès de fin
+- [x] Roue de 8 épreuves : Le plus, L'excuse, La survie, En vrai, La baston, La branlée, Pile au milieu, Le mytho
+- [x] Duels chaos, pièces et coups tordus, tour de 10 étages avec boss
+- [x] Animations, projections, sons (synthétisés, coupables depuis le menu)
+- [x] 187 questions, dont 87 beaufs et débiles
 
 ## Étape 2 : cartes et collection
 - [x] Photo depuis la galerie, recadrage au format carte ; facultative (le nom la remplace)

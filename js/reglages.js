@@ -2,6 +2,7 @@
 export const REGLAGES = {
   profil: { pseudoMin: 2, pseudoMax: 14, photoTaille: 320, photoMaxKo: 30 },
   ouvertureMs: 1000,
+  roueMs: 1700, // durée de la roue des épreuves (une touche la passe)
   antiDoubleTapMs: 350, // touches ignorées juste après un changement d'écran
 
   cartes: { parPartie: 5, techniquesMax: 4, pointsStats: 20 /* PROVISOIRE */, statMax: 10, nomMax: 18,
@@ -14,6 +15,14 @@ export const REGLAGES = {
   },
   combat: { vies: 3 },
   solo: { bots: 3, courte: 3, longue: 5, viesCourte: 2 /* PROVISOIRE */, accordAlliance: .6, demandeAlliance: .3, legendes: { masterclass: 4, banger: 9, pourri: 5 }, duelsEntreDialogues: 3 }, // adversaires, cartes par joueur, chance qu'un bot prête / demande une technique
+  soiree: { joueursMin: 2, joueursMax: 6, cartes: [2, 3], vies: 2, jury: 3 }, // à 2 ou 3 joueurs, un jury de bots complète les votes
+  epreuves: { // chances de tomber, selon qui se bat
+    humain: { plus: 3, excuse: 2, survie: 2, baston: 2, marteau: 1.6, jauge: 1.4, mytho: 1.8 },
+    potes: { plus: 3, excuse: 1.8, survie: 1.8, baston: 1.8, marteau: 1.8, jauge: 1.4, mytho: 1.8, defi: 2.2 },
+    bots: { plus: 3, excuse: 2, survie: 2.4 } },
+  chaos: { chance: .28 },
+  pieces: { depart: 1, relancer: 1, potdevin: 2, soin: 3 }, // une pièce par manche gagnée ou par vote pour le gagnant
+  mini: { secondes: 7, tapotages: 26 }, // la branlée : durée, écart de tapes pour gagner tout de suite
   vol: { parPartie: 1 }, // PROVISOIRE
   cadres: { // PROVISOIRE
     pourri: { voix: -1, defaitesDAffilee: 3 },

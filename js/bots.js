@@ -2,6 +2,7 @@
 import { REGLAGES } from './reglages.js';
 import { PERSONNAGES, persoParId } from './personnages.js';
 import * as M from './moteur.js';
+import { EPREUVES } from './epreuves.js';
 import { lireCarrieres } from './stockage.js';
 // Quelques réputations de départ, pour qu'il y ait déjà des légendes à abattre. Elles évoluent ensuite.
 const p = (victoires, defaites, ko, serie, survies = 0) => ({ victoires, defaites, ko, serie, survies });
@@ -18,8 +19,8 @@ const REPUTATIONS = {
 const REFUS = ['Même pas en rêve.', 'Débrouille-toi.', 'Tu m’as pris pour qui ?', 'Non, et j’ai adoré dire non.', 'Demande à ta mère.'];
 const hasard = (l) => l[Math.floor(Math.random() * l.length)];
 const NOMS = ['Gégé', 'Mémé', 'Kévin', 'Roro', 'Brigitte', 'Zézette', 'Jean-Mi', 'Paulette', 'Tonton'] // initiales toutes différentes;
-export const ATTAQUES = ['Pet foudroyant', 'Claque de daron', 'Haleine du matin', 'Coup de coude mou', 'Vanne de trop', 'Regard de travers', 'Rot stratégique', 'Dossier de 2009'];
-export const DEFENSES = ['J’ai piscine', 'Larme de crocodile', 'Mauvaise foi', 'Faire le mort', 'Accuser le chien', 'Certificat médical', 'Appeler maman', 'Changer de sujet'];
+export const ATTAQUES = ['Pet foudroyant', 'Claque de daron', 'Haleine du matin', 'Coup de coude mou', 'Vanne de trop', 'Regard de travers', 'Rot stratégique', 'Dossier de 2009', 'Croc-en-jambe', 'Chaussette sale', 'Gifle surgelée', 'Slip volant', 'Coup de merguez'];
+export const DEFENSES = ['J’ai piscine', 'Larme de crocodile', 'Mauvaise foi', 'Faire le mort', 'Accuser le chien', 'Certificat médical', 'Appeler maman', 'Changer de sujet', 'Se planquer aux chiottes', 'Faire semblant de dormir', 'Appel de la belle-mère', 'Je suis allergique'];
 
 export function carteDePerso(p) {
   return { id: `p-${p.id}-${Math.random().toString(36).slice(2, 8)}`, perso: p.id, nom: p.nom, genre: p.genre, photo: `img/perso/${p.id}.webp`, stats: { ...p.stats }, techniques: [], pronom: p.genre === 'femme' ? 'elle' : 'il', cadre: 'normal', palmares: M.palmaresNeuf(), titres: [], rencontres: {}, ...structuredClone(REPUTATIONS[p.id] ?? {}), ...lireCarrieres()[p.id] };
@@ -29,6 +30,13 @@ export function tirerPersos(n, interdits = [], eviter = []) {
   const m = M.melanger(PERSONNAGES.filter((p) => !interdits.includes(p.id)));
   return [...m.filter((p) => !eviter.includes(p.id)), ...m.filter((p) => eviter.includes(p.id))].slice(0, n).map(carteDePerso);
 }
+/** Techniques toutes prêtes pour un joueur : une attaque, une défense. */
+export function techniquesDe(id, auteur, noms = [hasard(ATTAQUES), hasard(DEFENSES)]) {
+  const coul = () => `hsl(${Math.floor(Math.random() * 360)} 85% ${40 + Math.floor(Math.random() * 25)}%)`;
+  return ['attaque', 'defense'].map((type, i) => ({ id: `${id}-${type}-${Date.now()}`, type, nom: noms[i], couleur: coul(), auteur }));
+}
+/** Un jury : des bots sans carte, qui ne font que voter. */
+export const creerJury = (n, eviter = []) => M.melanger(NOMS).filter((x) => !eviter.some((y) => y[0]?.toLowerCase() === x[0].toLowerCase())).slice(0, n).map((nom, i) => ({ id: 'bot' + i, nom, bot: true, jury: true, photo: null, cartes: [], techniques: [] }));
 export function creerBots(k, interdits, eviter, monNom = '') {
   const n = REGLAGES.solo.bots, cartes = tirerPersos(n * k, interdits, eviter);
   const at = M.melanger(ATTAQUES), de = M.melanger(DEFENSES);
@@ -44,14 +52,28 @@ export function choisirDuel(s) {
 }
 /** Les bots votent selon les stats, la réputation du personnage et leur humeur. */
 export function voter(s) {
+  if (s.duel.ep.type === 'excuse') return Math.random() < .5 ? s.duel.a : s.duel.b;
   const q = M.question(s), { a, b } = s.duel;
   const note = (id) => { const c = s.cartes[id]; return c.stats[q.stat] * q.sens * .5 + (persoParId[c.perso]?.themes.includes(q.theme) ? 3.5 : 0) + Math.random() * 5; };
   return note(a) >= note(b) ? a : b;
 }
 export function jouerTechnique(s, cid) {
-  if (s.duel.vies[cid] === 1 && M.peutChanger(s, cid) && Math.random() < .6) { M.changerQuestion(s, cid); s.duel.info = `${M.joueur(s, s.cartes[cid].proprio).nom} a changé la question`; }
+  if (s.duel.vies[cid] === 1 && M.peutChanger(s, cid) && Math.random() < .6) { M.changerQuestion(s, cid); s.duel.relance = `${M.joueur(s, s.cartes[cid].proprio).nom} relance la roue`; return; }
   const dispo = M.techDispo(s, cid), d = s.duel; if (!dispo.length) return;
   if (d.vies[cid] === 1 || Math.random() < .35) M.utiliser(s, cid, hasard(dispo).id);
+}
+/** Un bot riche se soigne ou achète le jury. */
+export function magouiller(s, cid) {
+  const d = s.duel, nom = M.joueur(s, s.cartes[cid].proprio).nom;
+  if (d.vies[cid] === 1 && Math.random() < .45 && M.coupTordu(s, cid, 'soin')) d.info = `${nom} achète une vie`;
+  else if (Math.random() < .2 && M.coupTordu(s, cid, 'potdevin')) d.info = `${nom} achète un juré`;
+}
+/** Résout la manche sans personne devant l'écran. */
+export function resoudreSeul(s) {
+  const d = s.duel, q = M.question(s);
+  if (EPREUVES[d.ep.type].vote) return M.resoudre(s, Object.fromEntries(M.votants(s).map((j) => [j.id, voter(s)])));
+  const note = (c) => s.cartes[c].stats[q.stat] + Math.random() * 8;
+  M.conclure(s, note(d.a) >= note(d.b) ? d.a : d.b, d.ep.type);
 }
 /** Réponse d'un bot à qui on demande une technique : null s'il accepte, sinon sa phrase de refus. */
 export const repondre = () => (Math.random() < REGLAGES.solo.accordAlliance ? null : hasard(REFUS));

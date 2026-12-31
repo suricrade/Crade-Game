@@ -12,7 +12,7 @@ const FORMES = { // il, elle, iel, ils, elles
 };
 export const nomTitre = (c, id) => FORMES[id][Math.max(0, ['il', 'elle', 'iel', 'ils', 'elles'].indexOf(c.pronom))];
 export const EFFETS = {
-  invaincu: 'Peut changer la question une fois par duel.', meurtrier: '+1 voix quand l’adversaire n’a plus qu’une vie.',
+  invaincu: 'Relance la roue gratuitement, une fois par duel.', meurtrier: '+1 voix quand l’adversaire n’a plus qu’une vie.',
   survivant: '+1 voix avec une seule vie restante.', tombeur: 'Annule l’effet du cadre adverse.', revenu: 'Ne redevient jamais Pourri.',
 };
 export const CADRES = { pourri: 'Pourri', normal: 'Normal', banger: 'Banger', masterclass: 'Masterclass' };

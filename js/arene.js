@@ -1,0 +1,359 @@
+// L'arène : roue des épreuves, votes, coups tordus, KO, fin. Marche pour un joueur, plusieurs potes ou la tour.
+import { REGLAGES } from './reglages.js';
+import { el, svg, bouton, panneau, visage } from './dom.js';
+import { aller, remplacer, retour } from './nav.js';
+import { carteParId, garderCarte, garderCarrieres, lirePartie, ecrirePartie, garderReglage } from './stockage.js';
+import { carte, technique, STATS } from './cartes.js';
+import { accord, nomTitre, dialogue, CADRES, EFFETS } from './textes.js';
+import { ouvrirRegles } from './regles.js';
+import { persoParId } from './personnages.js';
+import { EPREUVES, EXCUSES, SURVIES, CHAOS, COUPS, GAGES, POUVOIRS, TOUR } from './epreuves.js';
+import { son, eclabousser, confettis, secouer, hasard } from './effets.js';
+import { jouerMini } from './mini.js';
+import { lancerTour } from './preparation.js';
+import * as M from './moteur.js';
+import * as B from './bots.js';
+
+let s = null, ecran = null, choix = {}, armees = {}, vueActuelle = '', scene = null, occupe = false;
+const potes = () => s.mode === 'soiree';
+const nomDe = (id) => (!potes() && id === 'moi' ? 'Toi' : M.joueur(s, id).nom);
+const proprio = (cid) => s.cartes[cid].proprio;
+const toi = (id) => !potes() && id === 'moi';
+const duellistes = () => [s.duel.a, s.duel.b];
+const humains = () => duellistes().filter((c) => M.humain(s, c));
+const votantsHumains = () => M.votants(s).filter((j) => !j.bot);
+const type = () => s.duel.ep.type;
+const parVote = () => EPREUVES[type()].vote;
+/** Version courte pour l'arène : « Masterclass + 2 titres ». */
+const surnomCourt = (c) => { const n = c.titres.length; return c.pouvoir ? POUVOIRS[c.pouvoir][0] : c.cadre === 'normal' ? (n > 1 ? `${n} titres` : n ? nomTitre(c, c.titres[0].id) : '') : CADRES[c.cadre] + (n ? ` + ${n} titre${n > 1 ? 's' : ''}` : ''); };
+const surnom = (c) => [c.cadre !== 'normal' && CADRES[c.cadre], ...c.titres.map((t) => nomTitre(c, t.id))].filter(Boolean);
+const effet = (t) => (s.duel && !parVote() ? EPREUVES[type()].avance : t.type === 'attaque' ? '+1 voix' : '-1 voix adverse');
+
+/** Recopie dans la collection (ou la carrière du personnage) ce que les cartes ont vécu. */
+async function garder(...ids) {
+  const l = ids.map((id) => s.cartes[id]);
+  garderCarrieres(l.filter((c) => c.perso && !c.pouvoir && !carteParId(c.id)));
+  for (const c of l) {
+    const o = carteParId(c.id); if (!o || (!potes() && c.proprio !== 'moi')) continue;
+    const { techniques, palmares, titres, cadre, rencontres } = structuredClone(c);
+    if (!await garderCarte({ ...o, techniques, palmares, titres, cadre, rencontres })) { panneau(ecran, 'Progrès non enregistrés', el('p', {}, 'Ton téléphone a refusé la sauvegarde. Libère de la place, sinon tes victoires ne seront pas gardées.')); return; }
+  }
+}
+export function ecranArene(e) { s = lirePartie(); if (!s) return 'menu'; ecran = e; vueActuelle = ''; armees = {}; scene = null; choix = {}; occupe = false; peindre(); }
+
+/* ---------- Déroulé ---------- */
+function commencerDuel(a, b) {
+  M.lancerDuel(s, a, b); choix = {};
+  const x = dialogue(s.cartes[a], s.cartes[b]), moi = humains().length > 0;
+  scene = x && (moi || x.titre !== 'La revanche') && s.duels - (s.dernierDialogue ?? -9) >= REGLAGES.solo.duelsEntreDialogues ? { type: 'dialogue', ...x } : null;
+  if (scene) s.dernierDialogue = s.duels;
+  if (s.duel.chaos) { const c = { type: 'chaos' }; if (scene) scene.suite = c; else scene = c; }
+}
+/** La roue s'est arrêtée : les bots se préparent, puis on joue. */
+function entrer() {
+  s.phase = 'vote'; armees = {}; const d = s.duel;
+  for (const c of duellistes()) if (!M.humain(s, c)) {
+    B.jouerTechnique(s, c); if (s.phase === 'roue') return peindre();
+    B.magouiller(s, c);
+    if (!potes() && parVote() && votantsHumains().length) B.demander(s, c, 'moi');
+  }
+  if (type() === 'excuse') d.ep.ordre = M.melanger([0, 1, 2, 3, 4]);
+  choixBots(); peindre();
+}
+/** Choix secrets des bots (excuse, baston), dans l'ordre des cartes. */
+function choixBots() {
+  const { ep } = s.duel, prochain = duellistes().find((c) => ep.choix[c] == null);
+  if (!prochain || M.humain(s, prochain) || !['excuse', 'baston'].includes(ep.type)) return;
+  ep.choix[prochain] = ep.type === 'excuse' ? hasard(excusesPour()) : hasard(Object.keys(COUPS));
+  choixBots();
+}
+const excusesPour = () => { const { ep } = s.duel; return ep.ordre.filter((i) => !Object.values(ep.choix).includes(i)).slice(0, 3); };
+const texteExcuse = (x) => (typeof x === 'number' ? EXCUSES[s.duel.ep.i].r[x] : x);
+function depenser() { for (const [c, x] of Object.entries(armees)) if (x) M.utiliser(s, c, x.t.id, x.de); s.duel.refus = null; }
+function apresManche() {
+  armees = {};
+  if (s.duel.ko) { if (!M.humain(s, s.duel.ko.gagnant)) B.apprendre(s); garder(...duellistes()); }
+  peindre();
+}
+function depouiller(votes = {}) {
+  if (s.phase !== 'vote') return; depenser();
+  M.resoudre(s, Object.fromEntries(M.votants(s).map((j) => [j.id, j.bot ? B.voter(s) : votes[j.id]]))); apresManche();
+}
+function resoudreBaston() {
+  const { a, b, ep } = s.duel, x = ep.choix[a], y = ep.choix[b], st = s.cartes; depenser();
+  let g = COUPS[x][1] === y ? a : COUPS[y][1] === x ? b : null, raison = 'baston';
+  if (!g) { const ta = !!M.techJouee(s, a), tb = !!M.techJouee(s, b); raison = ta !== tb ? 'technique' : 'force'; g = ta !== tb ? (ta ? a : b) : st[a].stats.force === st[b].stats.force ? hasard([a, b]) : st[a].stats.force > st[b].stats.force ? a : b; }
+  M.conclure(s, g, raison, { note: raison === 'baston' ? `${COUPS[ep.choix[g]][0]} bat ${COUPS[ep.choix[g === a ? b : a]][0]}.` : raison === 'force' ? 'Même coup : le plus costaud l’emporte.' : 'Même coup : la technique fait la différence.' }); apresManche();
+}
+async function lancerMini() {
+  if (occupe) return; occupe = true; depenser(); ecrirePartie(s);
+  const { a, b, ep } = s.duel, bas = M.humain(s, a) ? a : b, haut = bas === a ? b : a, ici = s;
+  const camp = (c) => ({ id: c, nom: s.cartes[c].nom, stats: s.cartes[c].stats, humain: M.humain(s, c), avance: !!M.techJouee(s, c) });
+  const r = await jouerMini(ecran, ep.type, ep.i, camp(bas), camp(haut)); occupe = false;
+  if (!r || ici !== s || s.phase !== 'vote') return;
+  M.conclure(s, r.gagnant, ep.type, { note: r.note, fait: r.fait }); apresManche();
+}
+
+function peindre() {
+  if (s.phase === 'choix' && M.actif(s).bot) commencerDuel(...B.choisirDuel(s));
+  ecrirePartie(s);
+  const d = s.duel, cleVue = scene ? scene.type : s.phase, v = [cleVue, d?.manche, d?.a, d?.b, d?.ep.type, d?.ep.i, d?.ep.pret].join();
+  const change = v !== vueActuelle;
+  const vue = { dialogue: vueDialogue, chaos: vueChaos, choix: vueChoix, roue: vueRoue, vote: vueDuel, resultat: vueDuel, ko: vueKo, fin: vueFin }[cleVue]();
+  ecran.replaceChildren(...[vue].flat(3).filter(Boolean));
+  ecran.dataset.vue = cleVue; ecran.classList.toggle('entre', change); ecran.classList.toggle('premiere', change && cleVue === 'roue' && d.manche === 1); ecran.classList.toggle('bourre', d?.chaos === 'bourre' && ['vote', 'resultat', 'roue'].includes(cleVue));
+  // Changement d'étape : on remonte, et on ignore un instant les touches (double tapotage).
+  if (change) {
+    if (vueActuelle) { const e = ecran; e.inert = true; setTimeout(() => { e.inert = false; }, REGLAGES.antiDoubleTapMs); }
+    vueActuelle = v; ecran.scrollTop = 0; ambiance(cleVue);
+  }
+}
+/** Sons et projections à l'arrivée d'une vue. */
+function ambiance(v) {
+  const q = (x) => ecran.querySelector(x);
+  if (v === 'roue') tournerRoue();
+  if (v === 'chaos') { son('chaos'); secouer(q('.scene'), true); }
+  if (v === 'resultat') setTimeout(() => { const p = q('.perd .porte'); if (!p) return; son(s.duel.res.anim === 2 ? 'prout' : 'coup'); eclabousser(p, 24); secouer(q('.piste')); }, 480);
+  if (v === 'ko') setTimeout(() => { son('ko'); eclabousser(q('.piste.ko .porte'), 60); secouer(q('.piste'), true); }, 180);
+  if (v === 'fin') { const g = potes() || s.gagnant === 'moi'; son(g ? 'victoire' : 'defaite'); if (g) confettis(); }
+}
+
+/* ---------- Éléments communs ---------- */
+function bandeau() {
+  const d = s.duel, lice = d ? duellistes().map(proprio) : s.phase === 'fin' ? [s.gagnant] : [M.actif(s).id], l = s.joueurs.filter((j) => !j.jury);
+  return el('header.bandeau', { style: { '--n': l.length } }, el('button.quitter', { type: 'button', 'aria-label': 'Mettre en pause', onclick: retour }, svg('', '0 0 24 24', 'M5 3 10 3 9 21 4 21ZM14 3 20 3 19 21 14 21Z')),
+    l.map((j) => { const n = M.vivantes(s, j.id).length; return el('.siege' + (n ? '' : '.sorti') + (lice.includes(j.id) ? '.lice' : ''), {}, el('.siege-tete', {}, visage(j), !j.bot && el('i.sous', { 'aria-label': `${j.pieces} pièces` }, j.pieces)), el('span.siege-nom', {}, nomDe(j.id)), el('span.points', { role: 'img', 'aria-label': `${n} cartes debout` }, M.cartesDe(s, j.id).map((c) => el('i' + (c.ko ? '.mort' : '')))) ); }),
+    el('button.quitter', { type: 'button', 'aria-label': 'Les règles', onclick: () => ouvrirRegles(ecran) }, el('b', {}, '?')));
+}
+const GOUTTE = 'M10 0C11 12 10 20 14 29 18 38 15 46 10 46S2 38 6 29C10 20 9 12 10 0Z';
+const MOTS = ['PAF', 'SCHLAK', 'PROUT', 'BIM', 'SPLOTCH', 'BAM'];
+const foule = () => [el('.foule.loin', {}), el('.foule', {})];
+function piste(coins) { const r = s.duel.res; return el('.piste' + (r ? `.anim-${r.anim}` : ''), {}, el('.rayons', {}), foule(), coins[0], el('span.contre', {}, 'contre'), coins[1], r && el('b.paf' + (r.perdant === s.duel.a ? '.g' : '.d'), {}, MOTS[r.anim])); }
+function coin(cid, { onclick, montre } = {}) {
+  const d = s.duel, r = d.res, c = s.cartes[cid], t = M.techJouee(s, cid) ?? armees[cid]?.t, preteur = d.tech[cid] && M.techJouee(s, cid) && d.tech[cid].de !== cid && s.cartes[d.tech[cid].de];
+  const pleines = d.vies[cid];
+  return el('.coin' + (r ? (r.gagnant === cid ? '.gagne' : '.perd') : ''), {},
+    el('.porte', {}, carte(c, onclick ? { onclick, 'aria-label': `Voter pour ${c.nom}` } : {}), t && el('.joue', {}, technique(t, { sous: preteur ? `Renfort de ${preteur.nom}` : effet(t) })), montre && el('b.montre', {}, montre)),
+    el('.sous-carte', {}, el('.vies', { role: 'img', 'aria-label': `${pleines} vies` }, Array.from({ length: d.max[cid] }, (_, i) => svg(i < pleines ? 'goutte' : 'goutte vide' + (r?.perdant === cid && i < pleines + r.degats ? ' tombe' : ''), '0 0 20 47', GOUTTE))), el('span', {}, toi(c.proprio) ? 'Ta carte' : nomDe(c.proprio))),
+    el('small.surnom', {}, surnomCourt(c)));
+}
+function comparatif() {
+  const { a, b } = s.duel, q = M.question(s), A = s.cartes[a], Z = s.cartes[b], mot = parVote() || type() === 'baston' ? 'si égalité' : 'ça aide';
+  return el('.comparatif', {}, Object.entries(STATS).map(([k, nom]) => el('.stat-duel' + (k === q.stat ? '.cle' : ''), {}, el('span', {}, nom.split(' ')[0]), el('b', {}, `${A.stats[k]} - ${Z.stats[k]}`), k === q.stat && el('small', {}, mot))));
+}
+const annonce = () => { const d = s.duel; if (d.info) return d.info; if (d.manche > 1) return `Manche ${d.manche}`; if (d.express) return 'Duel express : une seule vie'; const qui = nomDe(d.auteur), c = proprio(d.b); return toi(d.auteur) ? 'Tu attaques' : `${qui} attaque ${toi(c) ? 'ta carte' : nomDe(c)}`; };
+function enonce() {
+  const q = M.question(s), t = type();
+  return el('.enonce', {}, el('small', {}, el('b.etiquette', {}, EPREUVES[t].nom), ' ', s.duel.res ? `Manche ${s.duel.manche}` : annonce(), s.duel.chaos && el('b.etiquette.rouge', {}, CHAOS[s.duel.chaos][0])),
+    t === 'plus' ? el('p', {}, 'Lequel des deux est le plus ', el('b', {}, `${q.texte} ?`)) : el('p', {}, el('b', {}, t === 'mytho' ? EPREUVES.mytho.regle : q.texte)));
+}
+
+/* ---------- Scènes ---------- */
+const passer = () => { scene = scene.suite ?? null; peindre(); };
+const vueDialogue = () => [bandeau(), el('button.scene', { type: 'button', onclick: passer }, el('h1', {}, scene.titre),
+  scene.lignes.map(({ carte: id, texte }, i) => el('.replique' + (i ? '.inverse' : ''), {}, carte(s.cartes[id]), el('div', {}, el('b', {}, s.cartes[id].nom), surnom(s.cartes[id]).length > 0 && el('small', {}, surnom(s.cartes[id]).join(', ')), el('p.bulle', {}, texte)))),
+  el('span.doux', {}, 'Touche pour lancer le duel'))];
+const vueChaos = () => [bandeau(), el('button.scene.chaos', { type: 'button', onclick: passer }, el('.rayons', {}), el('span.chaos-sur', {}, 'Duel chaos'), el('h1', {}, CHAOS[s.duel.chaos][0]), el('p', {}, CHAOS[s.duel.chaos][1]), el('span.doux', {}, 'Touche pour continuer'))];
+
+/* ---------- Choix des cartes ---------- */
+function vueChoix() {
+  const moi = M.actif(s).id, moiNom = toi(moi) ? 'À toi' : `À ${nomDe(moi)}`;
+  const rang = (j) => el('.rang', { style: { '--k': Math.max(s.taille ?? 3, M.cartesDe(s, j.id).length) } }, el('.rang-joueur', {}, visage(j), el('span', {}, nomDe(j.id))), el('.rang-cartes', {}, M.cartesDe(s, j.id).map((c) => {
+    const cote = j.id === moi ? 'moi' : 'lui', pris = choix[cote] === c.id;
+    return c.ko ? carte(c, { classe: '.hs' }) : carte(c, { classe: pris ? '.prise' : choix[cote] ? '.estompe' : '', 'aria-pressed': String(pris), onclick: () => { choix[cote] = pris ? null : c.id; son('touche'); peindre(); } });
+  })));
+  const resume = (id, vide) => { const c = s.cartes[id]; return el('div', {}, el('b', {}, c ? c.nom : vide), c && el('span', {}, [...surnom(c), c.pouvoir ? POUVOIRS[c.pouvoir][1] : c.techniques.map((t) => t.nom).join(', ')].filter(Boolean).join('. '))); };
+  const l = s.joueurs.filter((j) => M.cartesDe(s, j.id).length), autres = l.filter((j) => j.id !== moi), vivantes = autres.flatMap((j) => M.vivantes(s, j.id)), miennes = M.vivantes(s, moi);
+  if (vivantes.length === 1) choix.lui = vivantes[0].id; if (miennes.length === 1) choix.moi = miennes[0].id;
+  return [bandeau(), el('.noir.plateau' + (s.taille === 2 && potes() ? '.duo' : ''), {}, el('h2', {}, `${moiNom}. Choisis ta carte et ta cible`), rang(M.joueur(s, moi)), el('.trait-fin', {}), autres.map(rang)),
+    el('.pied', {}, el('.resume', {}, resume(choix.moi, 'Ta carte'), el('span.contre', {}, 'contre'), resume(choix.lui, 'Ta cible')), bouton('rouge.grand' + (choix.moi && choix.lui ? '' : '.attente'), 'Au combat', () => { if (choix.moi && choix.lui) { commencerDuel(choix.moi, choix.lui); peindre(); } }))];
+}
+
+/* ---------- La roue ---------- */
+let roueFinie = null;
+function vueRoue() {
+  const types = Object.keys(M.possibles(s)), n = types.length, a = 360 / n, rad = (x) => (x - 90) * Math.PI / 180, pt = (x, r) => `${(100 + r * Math.cos(rad(x))).toFixed(1)} ${(100 + r * Math.sin(rad(x))).toFixed(1)}`;
+  const fonds = ['#d9141a', '#070808', '#fff'];
+  const parts = types.map((t, i) => { const f = n % 3 === 1 && i === n - 1 ? 1 : i % 3, m = i * a + a / 2; return `<path d="M100 100L${pt(i * a, 96)}A96 96 0 0 1 ${pt((i + 1) * a, 96)}Z" fill="${fonds[f]}" stroke="#070808" stroke-width="1.5"/><text transform="rotate(${m} 100 100) translate(100 20) rotate(90)" fill="${f === 2 ? '#070808' : '#fff'}" dominant-baseline="middle">${EPREUVES[t].nom}</text>`; }).join('');
+  const roue = el('.roue', {}); roue.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#fff"/><g class="disque">${parts}</g><circle cx="100" cy="100" r="11" fill="#fff" stroke="#070808" stroke-width="4"/></svg>`;
+  roue.dataset.angle = 360 * 4 - (types.indexOf(type()) * a + a / 2) + (Math.random() - .5) * a * .6;
+  const zone = el('button.zone-roue', { type: 'button', 'aria-label': 'Passer la roue', onclick: () => roueFinie?.() }, el('p.consigne', {}, s.duel.relance ?? annonce()), el('.roue-cadre', {}, roue, svg('aiguille', '0 0 30 34', 'M2 0 28 0 15 33Z')), el('b.roue-nom', {}, ' '));
+  s.duel.relance = null;
+  return [bandeau(), piste([coin(s.duel.a), coin(s.duel.b)]), zone];
+}
+function tournerRoue() {
+  const zone = ecran.querySelector('.zone-roue'), disque = zone.querySelector('.disque'), angle = +zone.querySelector('.roue').dataset.angle, duree = matchMedia('(prefers-reduced-motion:reduce)').matches ? 10 : REGLAGES.roueMs, ici = s; let fini = false;
+  const tics = [.05, .1, .15, .2, .26, .32, .39, .47, .56, .67, .82].map((x) => setTimeout(() => zone.isConnected && son('tic'), x * duree));
+  requestAnimationFrame(() => requestAnimationFrame(() => { disque.style.transition = `transform ${duree}ms cubic-bezier(.12,.7,.15,1)`; disque.style.transform = `rotate(${angle}deg)`; }));
+  const arret = () => { if (fini || !zone.isConnected || ici !== s || s.phase !== 'roue') return; fini = true; roueFinie = null; tics.forEach(clearTimeout); clearTimeout(fin); disque.style.transition = 'none'; disque.style.transform = `rotate(${angle}deg)`; zone.classList.add('arretee'); zone.querySelector('.roue-nom').textContent = EPREUVES[type()].nom; son('roue'); eclabousser(zone.querySelector('.aiguille'), 14); setTimeout(() => { if (zone.isConnected && ici === s && s.phase === 'roue') entrer(); }, 750); };
+  const fin = setTimeout(arret, duree + 60); roueFinie = arret;
+}
+
+/* ---------- La manche ---------- */
+function vueDuel() {
+  const d = s.duel, r = d.res, { ep, a, b } = d, t = ep.type;
+  if (r) return vueResultat();
+  const vh = votantsHumains(), bas = el('.noir.arbitre', {}); let pied = null, surCarte = null;
+  const aChoisir = ['excuse', 'baston'].includes(t) ? duellistes().find((c) => ep.choix[c] == null) : null;
+  if (d.demande) {
+    const c = s.cartes[d.demande.pour], de = s.cartes[d.demande.de], x = de.techniques.find((y) => y.id === d.demande.tid);
+    bas.append(comparatif(), el('.demande-renfort', {}, el('p', {}, el('b', {}, nomDe(c.proprio)), ` veut emprunter la technique de ${de.nom} pour ${c.nom}.`), technique(x, { sous: effet(x) })));
+    pied = el('.deux', {}, bouton('gris.centre', 'Refuser', () => { d.demande = null; peindre(); }), bouton('blanc.centre', 'Prêter', () => { M.utiliser(s, d.demande.pour, d.demande.tid, d.demande.de); d.demande = null; peindre(); }));
+  } else if (aChoisir) {
+    const c = s.cartes[aChoisir], secret = t === 'baston' && humains().length === 2;
+    if (secret && ep.pret !== aChoisir) return [bandeau(), el('button.scene.passe', { type: 'button', onclick: () => { ep.pret = aChoisir; peindre(); } }, el('.rayons', {}), visage(M.joueur(s, c.proprio)), el('h1', {}, `Passe le téléphone à ${nomDe(c.proprio)}`), el('p', {}, 'Les autres, on regarde ailleurs.'), el('span.doux', {}, 'Touche quand c’est bon'))];
+    const choisir = (x) => { ep.choix[aChoisir] = x; son('vote'); choixBots(); if (t === 'baston' && ep.choix[a] != null && ep.choix[b] != null) return resoudreBaston(); peindre(); };
+    if (t === 'excuse') bas.append(el('h2', {}, c.nom === nomDe(c.proprio) ? `${c.nom}, ton excuse ?` : `${toi(c.proprio) ? 'Que' : `${nomDe(c.proprio)}, que`} ${accord(c, 'dit', 'disent')} ${c.nom} ?`), ...excusesPour().map((i) => el('button.bulle.choix-bulle', { type: 'button', onclick: () => choisir(i) }, EXCUSES[ep.i].r[i])), bouton('gris.centre', 'Écrire la mienne', () => ecrireExcuse(choisir)));
+    else bas.append(coups([aChoisir], true), el('h2.centre-texte', {}, `${c.nom} ${accord(c, 'fait', 'font')} quoi ?`), el('.trois', {}, Object.entries(COUPS).map(([k, [nom, bat]]) => el('button.coup.coup-' + k, { type: 'button', onclick: () => choisir(k) }, el('b', {}, nom), el('span', {}, `bat ${COUPS[bat][0]}`)))));
+  } else if (parVote()) {
+    if (t === 'excuse') bas.append(el('.bulles', {}, duellistes().map((c) => el('p.bulle', {}, texteExcuse(ep.choix[c]))))); else if (vh.length < 2) bas.append(comparatif());
+    if (humains().length) bas.append(coups(humains()));
+    if (d.refus) bas.append(el('p.consigne', {}, d.refus));
+    if (!vh.length) pied = bouton('rouge.grand', 'Lancer le vote', () => depouiller(), M.votants(s).every((j) => j.jury) ? 'Le jury décide' : 'Tes adversaires votent');
+    else if (vh.length === 1) { surCarte = (c) => depouiller({ [vh[0].id]: c }); pied = el('p.consigne.vote', {}, toi(vh[0].id) ? 'Touche une carte pour voter' : `${nomDe(vh[0].id)}, touche une carte`); }
+    else {
+      const v = ep.votes ??= {}, pret = vh.every((j) => v[j.id]);
+      bas.append(el('p.consigne', {}, 'À trois, pointez une carte ! Puis notez les votes.'), el('.scrutin' + (vh.length > 2 ? '.serre' : '.paire'), {}, vh.map((j) => el('.bulletin', {}, ...[a, null, b].map((c, i) => (c ? el('button' + (i ? '.droit' : '.gauche-b'), { type: 'button', 'aria-pressed': String(v[j.id] === c), 'aria-label': `${j.nom} vote ${s.cartes[c].nom}`, onclick: () => { v[j.id] = c; son('vote'); peindre(); } }, svg('', '0 0 24 24', i ? 'M4 9H13V3L22 12 13 21V15H4Z' : 'M20 9H11V3L2 12 11 21V15H20Z')) : el('span', {}, visage(j), j.nom)))))));
+      pied = bouton('rouge.grand' + (pret ? '' : '.attente'), 'Dépouiller', () => pret && depouiller(v));
+    }
+  } else {
+    bas.append(el('p.consigne', {}, t === 'mytho' ? 'La phrase apparaît, tu réponds le premier.' : humains().length === 2 ? 'Posez le téléphone à plat, entre vous deux.' : 'Ta moitié d’écran est en bas.'), comparatif(), coups(humains()));
+    pied = bouton('rouge.grand', 'C’est parti', lancerMini);
+  }
+  return [bandeau(), enonce(), piste(duellistes().map((c) => coin(c, { onclick: surCarte && (() => surCarte(c)) }))), bas, pied && el('.pied', {}, pied)];
+}
+/** Techniques et coups tordus des joueurs humains qui se battent. */
+function coups(l, seul) {
+  const d = s.duel;
+  return el('.coups' + (l.length > 1 ? '.a-deux' : ''), {}, l.map((cid) => {
+    const libre = !d.tech[cid], tq = libre ? M.techDispo(s, cid).map((t) => ({ t, de: cid })) : [], j = M.joueur(s, proprio(cid));
+    if (libre && d.pret?.pour === cid) tq.unshift({ de: d.pret.de, t: s.cartes[d.pret.de].techniques.find((t) => t.id === d.pret.tid) });
+    const ch = armees[cid];
+    return el('.coups-de', {}, tq.slice(0, 4).map(({ t, de }) => technique(t, { 'aria-pressed': String(ch?.t.id === t.id), classe: ch && ch.t.id !== t.id ? '.eteinte' : '', sous: effet(t), onclick: () => { armees[cid] = ch?.t.id === t.id ? null : { t, de }; son('touche'); peindre(); } })),
+      el('button.tordu', { type: 'button', onclick: () => coupsTordus(cid, seul) }, 'Coup tordu', el('i.sous', {}, j.pieces)));
+  }));
+}
+function coupsTordus(cid) {
+  const d = s.duel, j = M.joueur(s, proprio(cid)), P = REGLAGES.pieces, prets = d.tech[cid] || d.renfort?.includes(cid) ? [] : M.pretables(s, cid);
+  const vivant = () => s.phase === 'vote' && s.duel === d;
+  const acheter = (quoi, titre, texte, possible) => el('button.article' + (j.pieces >= P[quoi] && possible ? '' : '.cher'), { type: 'button', onclick: () => { if (!vivant() || !M.coupTordu(s, cid, quoi)) return; p.fermer(); son('piece'); if (quoi !== 'relancer') d.info = `${nomDe(j.id)} ${quoi === 'soin' ? (toi(j.id) ? 'as récupéré' : 'a récupéré') + ' une vie' : (toi(j.id) ? 'as' : 'a') + ' acheté une voix'}`; peindre(); } }, el('b', {}, titre), el('span', {}, texte), el('i.sous', {}, P[quoi]));
+  const p = panneau(ecran, `Coups tordus. ${j.pieces} pièce${j.pieces > 1 ? 's' : ''}`,
+    acheter('relancer', 'Relancer la roue', 'Une autre épreuve.', true), acheter('potdevin', 'Pot-de-vin', parVote() ? '+1 voix pour toi à ce vote.' : 'Seulement quand on vote.', parVote() && d.pot[cid] !== d.manche), acheter('soin', 'Se recoudre', d.soin[cid] ? 'Déjà fait dans ce duel.' : 'Récupère une vie.', !d.soin[cid] && d.vies[cid] < d.max[cid]),
+    prets.length > 0 && el('button.article', { type: 'button', onclick: () => demanderRenfort(cid, prets, p) }, el('b', {}, 'Demander un renfort'), el('span', {}, 'Emprunter la technique d’un autre joueur.'), el('i.sous', {}, 0)),
+    M.peutChanger(s, cid) && el('button.article', { type: 'button', onclick: () => { if (!vivant()) return; M.changerQuestion(s, cid); p.fermer(); peindre(); } }, el('b', {}, 'Privilège d’invaincu'), el('span', {}, 'Relance la roue gratuitement.'), el('i.sous', {}, 0)),
+    el('p.doux', {}, 'Tu gagnes une pièce à chaque manche gagnée, et à chaque vote pour le gagnant.'), bouton('gris.centre', 'Fermer', () => p.fermer()));
+}
+function demanderRenfort(cid, tous, p) {
+  const l = tous.filter((x, i) => tous.findIndex((y) => y.joueur === x.joueur && y.t.id === x.t.id) === i), d = s.duel; // une ligne par technique et par joueur
+  const accepter = (x) => { d.pret = { pour: cid, de: x.de, tid: x.t.id }; armees[cid] = { t: x.t, de: x.de }; };
+  p.remplir('À qui tu demandes un coup de main ?', el('p.doux', {}, 'Une seule demande par duel. Ils peuvent refuser.'), l.map((x) => technique(x.t, { sous: `${effet(x.t)}. ${s.cartes[x.de].nom}${s.cartes[x.de].nom === nomDe(x.joueur) ? '' : `, à ${nomDe(x.joueur)}`}`, onclick: () => {
+    (d.renfort ??= []).push(cid); const j = M.joueur(s, x.joueur);
+    if (j.bot) { const non = B.repondre(); if (non) d.refus = `${j.nom} : « ${non} »`; else accepter(x); p.fermer(); peindre(); return; }
+    p.remplir(`${j.nom}, tu prêtes « ${x.t.nom} » ?`, el('p.doux', {}, 'Tu ne pourras plus t’en servir pendant cette partie, ou une fois de moins.'), el('.deux', {}, bouton('gris.centre', 'Non', () => { d.refus = `${j.nom} refuse. C’est noté.`; p.fermer(); peindre(); }), bouton('blanc.centre', 'Oui', () => { accepter(x); p.fermer(); peindre(); })));
+  } })), bouton('gris.centre', 'Annuler', () => p.fermer()));
+}
+function ecrireExcuse(choisir) {
+  const t = el('input', { type: 'text', maxLength: 60, placeholder: 'Ton excuse', autocomplete: 'off', enterkeyhint: 'done', 'aria-label': 'Ton excuse', onkeydown: (ev) => { if (ev.key === 'Enter') t.blur(); } });
+  const p = panneau(ecran, EXCUSES[s.duel.ep.i].t, el('.champ', {}, t), bouton('rouge.centre', 'Balancer', () => { const x = t.value.trim(); if (!x) return t.focus(); p.fermer(); choisir(x); }), bouton('gris.centre', 'Annuler', () => p.fermer()));
+}
+
+/* ---------- Résultat ---------- */
+const RAISONS_BONUS = { pourri: 'cadre Pourri', masterclass: 'cadre Masterclass', meurtrier: 'Meurtrier', survivant: 'Survivant' };
+function vueResultat() {
+  const d = s.duel, r = d.res, q = M.question(s), V = s.cartes[r.vainqueur], G = s.cartes[r.gagnant], P = s.cartes[r.perdant], A = r.vainqueur === d.a ? d.b : d.a, t = type(), bas = el('.noir.arbitre', {});
+  const urne = (cid) => el('.urne', {}, el('b.score', {}, r.voix[cid]), el('.visages', {}, Object.entries(r.votes).filter(([, v]) => v === cid).map(([j]) => visage(M.joueur(s, j)))), r.bonus[cid].map(([n, x]) => el('small', {}, `${n > 0 ? '+' : ''}${n} ${RAISONS_BONUS[x] ?? x}`)));
+  if (r.voix) bas.append(el('.urnes', {}, urne(d.a), el('span', {}, 'voix'), urne(d.b)));
+  if (t === 'survie') bas.append(el('p.fin-survie', {}, SURVIES[d.ep.i].f.replace('{G}', V.nom).replace('{P}', s.cartes[A].nom)));
+  if (r.note) bas.append(el('p.consigne', {}, r.note));
+  const pourquoi = { banger: 'Égalité : un Banger l’emporte toujours. ', stat: `Égalité : ${STATS[q.stat].toLowerCase()} ${V.stats[q.stat]} contre ${s.cartes[A].stats[q.stat]}, ${q.sens > 0 ? 'le plus haut' : 'le plus bas'} gagne. `, hasard: 'Égalité parfaite : le hasard a choisi. ' }[r.raison] ?? '';
+  const perte = d.ko ? accord(P, 'n’a', 'n’ont') + ' plus de vie.' : `${accord(P, 'perd', 'perdent')} ${r.degats} vie${r.degats > 1 ? 's' : ''}.`;
+  bas.append(el('p.verdict', {}, pourquoi, r.inverse && 'Monde à l’envers ! ', el('b', {}, r.ressuscite ? `${P.nom} ${accord(P, 'revient', 'reviennent')} d’entre les morts !` : `${P.nom} ${perte}`)));
+  const malins = r.malins.map((j) => M.joueur(s, j)).filter((j) => !j.bot);
+  if (malins.length || M.humain(s, r.gagnant)) bas.append(el('p.gains', {}, el('i.sous', {}, '+1'), ` pour ${[M.humain(s, r.gagnant) && nomDe(G.proprio), ...malins.map((j) => nomDe(j.id))].filter(Boolean).map((n) => (n === 'Toi' ? 'toi' : n)).join(', ')}`));
+  const faits = [r.gagnant, r.perdant].flatMap((c) => persoParId[s.cartes[c].perso]?.faits ?? []), fait = r.fait ?? (t === 'plus' && faits.length ? faits[d.manche % faits.length] : null);
+  if (fait) bas.append(el('.fait', {}, el('b', {}, r.fait ? '' : 'Le savais-tu ? '), fait));
+  const montre = (c) => (t === 'baston' ? COUPS[d.ep.choix[c]][0] : null);
+  return [bandeau(), enonce(), piste(duellistes().map((c) => coin(c, { montre: montre(c) }))), t === 'excuse' && el('.noir.reste-excuse', {}, el('.bulles', {}, duellistes().map((c) => el('p.bulle' + (c === r.vainqueur ? '' : '.perdue'), {}, texteExcuse(d.ep.choix[c]))))), bas,
+    el('.pied', {}, bouton('rouge.grand', d.ko ? 'KO !' : 'Manche suivante', () => { M.suivant(s); peindre(); }))];
+}
+
+/* ---------- KO ---------- */
+const nouvelles = (l) => l.map(({ carte: id, type: t, id: x }) => { const c = s.cartes[id];
+  const texte = t === 'cadre' ? (x === 'pourri' ? `${accord(c, 'devient', 'deviennent')} Pourri` : `${accord(c, 'passe', 'passent')} ${CADRES[x]}`) : t === 'perdu' ? `${accord(c, 'perd', 'perdent')} le titre « ${nomTitre(c, x)} »` : `${accord(c, 'gagne', 'gagnent')} un titre : ${nomTitre(c, x)}`;
+  return el('.nouvelle' + (x === 'pourri' || t === 'perdu' ? '.mauvaise' : ''), {}, el('b', {}, c.nom), ' ', texte, t === 'titre' && el('small', {}, EFFETS[x])); });
+const ECLATS = ['0 0,55% 0,38% 34%,0 28%', '55% 0,100% 0,100% 38%,38% 34%', '0 28%,38% 34%,46% 66%,0 72%', '38% 34%,100% 38%,100% 66%,46% 66%', '0 72%,46% 66%,40% 100%,0 100%', '46% 66%,100% 66%,100% 100%,40% 100%'];
+function vueKo() {
+  const d = s.duel, { gagnant, perdant } = d.ko, G = s.cartes[gagnant], P = s.cartes[perdant], j = M.joueur(s, G.proprio), aHumain = !j.bot, appris = d.appris && s.techs.find((x) => x.id === d.appris);
+  const elimine = !potes() && !M.vivantes(s, 'moi').length, peutApprendre = aHumain && M.apprenables(s).length > 0, peutVoler = aHumain && M.peutVoler(s, j.id);
+  return [bandeau(), el('.piste.ko', {}, el('.rayons', {}), foule(), el('.porte', {}, ECLATS.map((f, i) => el('.eclat.e' + i, { style: { clipPath: `polygon(${f})` } }, carte(P))), el('span.tampon', {}, 'KO'))), el('.noir', {},
+    el('h2.centre-texte', {}, `${G.nom} ${accord(G, 'met', 'mettent')} KO ${P.nom}`),
+    appris && el('p.consigne', {}, `${G.nom} ${accord(G, 'apprend', 'apprennent')} « ${appris.nom} ».`),
+    potes() && (peutApprendre || peutVoler) && el('p.consigne', {}, `${j.nom}, c’est ton moment.`),
+    peutApprendre && bouton('blanc', 'Apprendre une technique', ouvrirTechniques),
+    peutVoler && bouton('blanc.inverse', 'Voler la carte', () => confirmerVol(j), '1 par partie'),
+    d.vole && el('p.consigne', {}, potes() ? `${P.nom} ${accord(P, 'change', 'changent')} de camp et ${accord(P, 'revient', 'reviennent')} en jeu.` : `${P.nom} ${accord(P, 'rejoint', 'rejoignent')} ta collection.`),
+    nouvelles(d.nouv), elimine && s.mode === 'solo' && el('p.consigne', {}, 'Tu n’as plus de cartes, mais tu votes encore.')),
+  el('.pied', {}, bouton((peutApprendre ? 'gris' : 'rouge') + '.grand', 'Continuer', () => { finDuel(); peindre(); }, peutApprendre && 'Sans rien apprendre'), elimine && s.mode === 'solo' && s.joueurs.filter((x) => M.vivantes(s, x.id).length).length > 1 && bouton('gris.centre', 'Aller direct à la fin', simuler))];
+}
+function finDuel() {
+  M.finDuel(s); if (s.phase !== 'fin') return;
+  garder(...Object.keys(s.cartes));
+  if (s.mode === 'tour') {
+    const n = s.etage, gagne = s.gagnant === 'moi'; garderReglage('tour', gagne ? n + 1 : n >= 5 ? 5 : 0);
+    if (gagne && [4, 9].includes(n)) { // un palier : le boss rejoint la collection
+      const b = Object.values(s.cartes).find((c) => c.pouvoir), id = 't-' + b.perso;
+      if (!carteParId(id)) { const { proprio: _, ko, usages, pouvoir, ...c } = structuredClone(b); garderCarte({ ...c, id, voleA: 'la tour', creee: Date.now() }); s.trophee = b.nom; }
+    }
+  }
+}
+/** Les bots finissent sans toi. */
+function simuler() {
+  while (s.phase !== 'fin') {
+    if (s.phase === 'ko') finDuel(); else if (s.phase === 'choix') M.lancerDuel(s, ...B.choisirDuel(s)); else if (s.phase === 'roue') s.phase = 'vote';
+    else if (s.phase === 'vote') { B.resoudreSeul(s); if (s.duel.ko) B.apprendre(s); } else M.suivant(s);
+  }
+  scene = null; peindre();
+}
+function ouvrirTechniques() {
+  const G = s.cartes[s.duel.ko.gagnant], dire = (t) => (t.type === 'attaque' ? '+1 voix' : '-1 voix adverse');
+  const prendre = (t, remplace) => { if (s.duel?.appris) return; M.apprendre(s, t.id, remplace); garder(G.id); p.fermer(); son('piece'); peindre(); };
+  const p = panneau(ecran, `Que ${accord(G, 'doit', 'doivent')} apprendre ${G.nom} ?`, M.apprenables(s).map((t) => technique(t, { sous: `${dire(t)}. Inventée par ${t.auteur}`, onclick: () => {
+    if (G.techniques.length < REGLAGES.cartes.techniquesMax) return prendre(t);
+    p.remplir('Laquelle oublier ?', G.techniques.map((x) => technique(x, { sous: dire(x), onclick: () => prendre(t, x.id) })), bouton('gris.centre', 'Annuler', () => p.fermer()));
+  } })), bouton('gris.centre', 'Annuler', () => p.fermer()));
+}
+function confirmerVol(j) {
+  const P = s.cartes[s.duel.ko.perdant]; let enCours = false;
+  const p = panneau(ecran, `Voler ${P.nom} ?`, el('p', {}, potes() ? 'Elle se relève et se bat pour toi jusqu’à la fin. C’est ton seul vol de la partie.' : 'Tu la gardes pour de bon, avec son cadre, ses titres et ses techniques. C’est ton seul vol de la partie.'),
+    bouton('rouge.centre', 'Voler', async () => {
+      if (enCours) return; enCours = true;
+      if (!potes()) {
+        const { proprio: de, ko, usages, pretee, ...c } = structuredClone(P);
+        // identifiant fixe : la même carte de la même partie ne peut exister qu'une fois
+        if (!await garderCarte({ ...c, id: `v-${s.id}-${P.id}`, voleA: M.joueur(s, de).nom, creee: Date.now() })) { p.remplir('Vol impossible', el('p', {}, 'Ton téléphone refuse la sauvegarde. Libère de la place, puis réessaie.'), bouton('gris.centre', 'Fermer', () => p.fermer())); return; }
+      }
+      M.voler(s, j.id); p.fermer(); son('piece'); peindre();
+    }), bouton('gris.centre', 'Pas maintenant', () => p.fermer()));
+}
+
+/* ---------- Fin ---------- */
+function palmares() {
+  const l = s.joueurs.filter((j) => !j.jury), top = (f, titre, dire) => { const m = Math.max(...l.map(f)); if (m <= 0) return null; const j = l.find((x) => f(x) === m); return el('.prix', {}, visage(j), el('div', {}, el('b', {}, titre), el('span', {}, `${nomDe(j.id)}, ${dire(m)}`))); };
+  return [top((j) => j.stats.ko, 'Le Boucher', (n) => `${n} KO`), top((j) => j.stats.flair, 'Le Flair', (n) => `${n} bon${n > 1 ? 's' : ''} vote${n > 1 ? 's' : ''}`), top((j) => j.stats.pertes, 'Le Punching-ball', (n) => `${n} vie${n > 1 ? 's' : ''} perdue${n > 1 ? 's' : ''}`), top((j) => j.pieces, 'Le Radin', (n) => `${n} pièce${n > 1 ? 's' : ''} en poche`)];
+}
+function tirerGage(j) {
+  const l = M.melanger(GAGES[s.gage]); let n = 0; son('prout');
+  const texte = el('p.gage', {}, l[0]), p = panneau(ecran, `Gage pour ${j.nom}`, texte, bouton('gris.centre', 'Un autre', () => { texte.replaceWith(Object.assign(texte, { textContent: l[++n % l.length] })); son('prout'); }), bouton('rouge.centre', 'C’est fait', () => p.fermer()));
+}
+function vueFin() {
+  const j = M.joueur(s, s.gagnant), gagne = toi(j.id), heros = M.vivantes(s, j.id), n = `${heros.length} carte${heros.length > 1 ? 's' : ''} debout`, tour = s.mode === 'tour', naze = potes() && s.gage !== 'non' && M.joueur(s, s.sorties[0]);
+  const quitter = (ou) => { s = null; ecrirePartie(null); ou === 'menu' ? aller('menu') : remplacer(ou); };
+  const titre = potes() ? `${j.nom} gagne` : tour ? (gagne ? (s.etage === TOUR.length - 1 ? 'Légende !' : 'Étage passé') : 'Tu tombes') : gagne ? 'Tu as gagné' : 'Tu as perdu';
+  const texte = tour ? (gagne ? (s.etage === TOUR.length - 1 ? 'La tour est à toi. Respect.' : `Étage ${s.etage + 2} : ${persoParId[TOUR[s.etage + 1][0]].nom} t’attend.`) : `Retour à l’étage ${s.etage >= 5 ? 6 : 1}.`) : potes() ? `Avec ${n}.` : gagne ? `Il te reste ${n}.` : `${j.nom} gagne avec ${n}.`;
+  const equipe = () => Object.values(s.cartes).filter((c) => c.proprio === 'moi').map(({ proprio: _, ko, usages, ...c }) => c);
+  return [bandeau(), el('.noir.issue', {}, el('h1', { style: { '--l': titre.length } }, titre), el('p.consigne', {}, texte),
+    el('.heros.n' + Math.min(4, heros.length), {}, heros.map((c) => carte(c))), s.trophee && el('.nouvelle', {}, el('b', {}, s.trophee), ' rejoint ta collection.'),
+    naze && bouton('blanc.centre', `Le gage de ${naze.nom}`, () => tirerGage(naze)),
+    !tour && el('.palmares', {}, palmares()), nouvelles((s.nouv ?? []).filter((x) => M.humain(s, x.carte)))),
+  el('.pied', {}, tour ? bouton('rouge.grand', gagne && s.etage < TOUR.length - 1 ? 'Étage suivant' : 'Retenter', () => { const l = equipe(); s = lancerTour(l); vueActuelle = ''; ecranArene(ecran); }) : bouton('rouge.grand', 'Rejouer', () => quitter(potes() ? 'soiree' : 'equipe')), bouton('gris.centre', 'Menu', () => quitter('menu')))];
+}
