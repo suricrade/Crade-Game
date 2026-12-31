@@ -150,6 +150,16 @@ export function ecranEquipes(e) {
   peindre(); e.append(entete('Les équipes', retour), hote, el('.pied', {}, bouton('rouge.grand', 'C’est parti', () => oserLancer(e, lancer))));
 }
 
+/* ---------- En ligne ---------- */
+/** Ma carte pour jouer à distance : le premier joueur de la soirée, c'est moi. */
+export const moiEnLigne = () => { const j = soiree().joueurs[0] ?? nouveauJoueur(lireProfil().pseudo, lireProfil().photo); if (!fete.joueurs.length) fete.joueurs.push(j); garderSoiree(); return j; };
+/** Les équipes d'une partie en ligne : sa tête et ses doubles. Rien n'est rangé dans la collection de l'hôte. */
+export function equipesLigne(l, nb) {
+  const A = Object.keys(ALTERS), decale = lireReglage('alters', 0); garderReglage('alters', (decale + 1) % 6);
+  return l.map((j, i) => { const id = 'l-h' + i, moi = { ...carteAlter(j, 'bourre'), id, alter: null, base: null, suite: null, nom: j.nom, stats: { ...CLASSES[j.classe][1] }, phrase: j.phrase, photo: j.photo };
+    return { ...joueurVu(j, i), cartes: [moi, ...Array.from({ length: nb - 1 }, (_, n) => { const a = A[(i + n * 3 + decale) % A.length]; return { ...carteAlter(j, a), id: `${id}-${a}`, photo: j.photo }; })], techniques: B.techniquesDe('h' + i, j.nom, [j.attaque, j.defense]) }; });
+}
+
 /* ---------- La tour des légendes ---------- */
 export const etage = () => Math.min(TOUR.length - 1, lireReglage('tour', 0));
 export function lancerTour(l) {

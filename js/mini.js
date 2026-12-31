@@ -155,7 +155,7 @@ export async function ouvrirMicro() {
 export async function jouerGueule(ecran, i, A, Z, micro) {
   const boite = el('.mini.mini-gueule', {}), la = () => boite.isConnected; ecran.append(boite);
   try {
-    for (const c of [A, Z]) {
+    for (const c of [A, Z].filter(Boolean)) {
       const barre = el('.volume', {}, el('i', {})), chiffre = el('b.compteur', {}, '0'), b = el('button.trait.rouge.grand', { type: 'button' }, el('b', {}, 'Je suis prêt')), conseil = el('p.camp-aide', {}, 'Téléphone devant la bouche.');
       if (c === Z) b.firstChild.textContent = 'À mon tour';
       boite.replaceChildren(el('h1', {}, c.nom), el('p.liste', {}, GUEULES[i]), chiffre, barre, conseil, b);
@@ -167,7 +167,8 @@ export async function jouerGueule(ecran, i, A, Z, micro) {
       c.brut = haut.reduce((t, x) => t + x, 0) / haut.length + (c.avance ? 8 : 0); c.score = Math.round(c.brut); chiffre.textContent = c.score; conseil.textContent = c.avance ? 'avec le coup de pouce' : ''; boite.style.setProperty('--cri', 0); son('coup'); eclabousser(chiffre, c.score / 2); await pause(1300); if (!la()) return null;
     }
   } finally { micro.fermer(); }
-  const G = A.brut > Z.brut ? A : Z, P = G === A ? Z : A; boite.remove();
+  boite.remove(); if (!Z) return { b: A.brut }; // en ligne : chacun crie chez soi
+  const G = A.brut > Z.brut ? A : Z, P = G === A ? Z : A;
   return { gagnant: G.id, note: `${G.nom} : ${G.score} sur 100. ${P.nom} : ${P.score}.${G.score === P.score ? ' À un poil près.' : ''}` };
 }
 

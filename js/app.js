@@ -5,16 +5,20 @@ import { ecranCollection, ecranFiche, ecranCarte } from './cartes.js';
 import { ecranMenu, arreterMenu } from './menu.js';
 import { ecranEquipe, ecranTechniques, ecranSoiree, ecranJoueur, ecranEquipes, ecranTour } from './preparation.js';
 import { ecranArene } from './arene.js';
+import { ecranLigne } from './enligne.js';
 import { son, dire, confettis } from './effets.js';
 import { recadrer, fermerRecadrage } from './recadrage.js';
 
 const $ = (id) => document.getElementById(id);
 const P = REGLAGES.profil;
 let photo = null, courant = 'ouverture';
+// Lien d'invitation : …/?salon=ABCDE
+let invite = /^[A-Z]{5}$/.exec((new URLSearchParams(location.search).get('salon') ?? '').toUpperCase())?.[0]; if (invite) history.replaceState(null, '', location.pathname + '#menu');
+const suivreInvite = () => { if (!invite || !lireProfil()) return; const code = invite; invite = null; nav.aller('ligne', { code }); };
 
 /* ---------- Écrans ---------- */
 // Écrans construits à la demande : chacun remplit sa section, ou renvoie le nom d'un autre écran.
-const RENDUS = { menu: ecranMenu, collection: ecranCollection, fiche: ecranFiche, carte: ecranCarte, equipe: ecranEquipe, techniques: ecranTechniques, soiree: ecranSoiree, joueur: ecranJoueur, equipes: ecranEquipes, tour: ecranTour, arene: ecranArene };
+const RENDUS = { menu: ecranMenu, collection: ecranCollection, fiche: ecranFiche, carte: ecranCarte, equipe: ecranEquipe, techniques: ecranTechniques, soiree: ecranSoiree, joueur: ecranJoueur, equipes: ecranEquipes, tour: ecranTour, arene: ecranArene, ligne: ecranLigne };
 for (const nom of Object.keys(RENDUS)) { const e = document.createElement('section'); e.className = 'ecran'; e.id = nom; e.hidden = true; $('appli').insertBefore(e, $('recadrage')); }
 
 function montrer(nom) {
@@ -87,13 +91,13 @@ $('profil-form').addEventListener('submit', (ev) => {
   if (!ecrireProfil({ ...lireProfil(), pseudo, photo })) {
     $('profil-message').textContent = 'Ton téléphone refuse la sauvegarde. Quitte la navigation privée.'; return;
   }
-  nav.aller('menu');
+  nav.aller('menu'); setTimeout(suivreInvite, 50);
 });
 
 /* ---------- Démarrage ---------- */
 const debut = Date.now();
 const pret = Promise.all([document.fonts.load('20px Titre'), document.fonts.load('20px Gras'), ouvrirCollection()]).catch(() => {});
-const passer = () => { if (courant === 'ouverture') { addEventListener('popstate', () => { if (!fermerRecadrage()) nav.surRetour(); }); if (history.state?.couche) history.back(); else naviguer(); } };
+const passer = () => { if (courant === 'ouverture') { addEventListener('popstate', () => { if (!fermerRecadrage()) nav.surRetour(); }); if (history.state?.couche) history.back(); else naviguer(); setTimeout(suivreInvite, 50); } };
 $('ouverture').addEventListener('click', passer);
 Promise.race([pret, new Promise((r) => setTimeout(r, 3000))])
   .then(() => setTimeout(passer, Math.max(0, REGLAGES.ouvertureMs - (Date.now() - debut))));

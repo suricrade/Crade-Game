@@ -641,3 +641,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .scene.droite{transform:none;animation:none}.scene .annonce h1{font-size:min(calc(145vw/var(--n)),84px)}@media(max-height:700px){.scene .annonce h1{font-size:min(calc(130vw/var(--n)),60px)}}
 .annonce .suite{display:block;color:#fff}
 .entre .entree:not(.champion) .annonce .bulle.vecu{animation-delay:.55s}
+
+/* En ligne */
+.deux.triple{grid-template-columns:repeat(3,1fr)}
+.code-salon{display:block;width:100%;padding:14px 10px 16px;background:var(--rouge) url(../img/rouge.jpg) 0 0/192px;text-align:center}.code-salon span{display:block;font-weight:700;font-size:15px}.code-salon b{display:block;margin-top:4px;font:400 54px/1 var(--gras);letter-spacing:.12em;margin-right:-.12em}
+.champ.code input{text-align:center;font-size:28px;letter-spacing:.2em;text-transform:uppercase}
+.camp.seul{flex:1 1 100%!important}
+.coupure{position:absolute;z-index:30;left:0;right:0;top:0;padding:calc(var(--haut) + 6px) 12px 8px;background:#fff;color:#0a0a0a;text-align:center;font-weight:700;font-size:14px;pointer-events:none}
+.silence{position:absolute;z-index:4;left:12px;right:12px;top:calc(var(--haut) + 92px);padding:10px;background:#fff;color:#0a0a0a;text-align:center;font-weight:700;font-size:15px;pointer-events:none}

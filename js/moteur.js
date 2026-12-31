@@ -46,7 +46,7 @@ export function question(s) {
 export const humain = (s, cid) => !joueur(s, s.cartes[cid].proprio).bot;
 const pouvoir = (s, cid, p) => s.cartes[cid].pouvoir === p;
 /** Une épreuve « réelle » (défi, dessin) se juge dans la pièce : les bots n'y votent pas. */
-export const votants = (s) => s.joueurs.filter((j) => (!EPREUVES[s.duel.ep.type].reel || !j.bot) && j.id !== s.cartes[s.duel.a].proprio && j.id !== s.cartes[s.duel.b].proprio);
+export const votants = (s) => s.joueurs.filter((j) => !j.absent && (!EPREUVES[s.duel.ep.type].reel || !j.bot) && j.id !== s.cartes[s.duel.a].proprio && j.id !== s.cartes[s.duel.b].proprio);
 export const niveau = (t) => T.seuils.filter((x) => (t.points ?? 0) >= x).length;
 
 const TAILLES = { plus: QUESTIONS.length, excuse: EXCUSES.length, survie: SURVIES.length, mytho: MYTHOS.length, defi: DEFIS.length, dessin: DESSINS.length, patate: PATATES.length, gueule: GUEULES.length, course: COURSES.length };
@@ -58,7 +58,7 @@ function tirerContenu(s, type) {
 }
 /** Épreuves proposées pour ce duel, toujours dans le même ordre. */
 export function possibles(s) {
-  const n = humain(s, s.duel.a) + humain(s, s.duel.b), E = REGLAGES.epreuves, l = n < 2 ? E[n ? 'humain' : 'bots'] : s.joueurs.filter((j) => !j.bot).length > 2 ? E.potes : E.deux;
+  const n = humain(s, s.duel.a) + humain(s, s.duel.b), E = REGLAGES.epreuves, l = s.enligne ? (s.joueurs.filter((j) => !j.absent).length > 2 ? E.ligne : E.ligneDeux) : n < 2 ? E[n ? 'humain' : 'bots'] : s.joueurs.filter((j) => !j.bot).length > 2 ? E.potes : E.deux;
   if (s.duel.chaos === 'inverse') return l.filter((t) => EPREUVES[t].vote); // perdre exprès n'a de sel que si on vote
   return l.filter((t) => t !== 'gueule' || !s.sansMicro);
 }
@@ -108,7 +108,7 @@ export function utiliser(s, cid, tid, de = cid) {
 }
 export const techJouee = (s, cid) => { const u = s.duel.tech[cid]; return u?.manche === s.duel.manche ? s.cartes[u.de].techniques.find((t) => t.id === u.id) : null; };
 /* ---------- Fantômes : un joueur éliminé peut hanter une carte (une hantise par duel) ---------- */
-export const fantomes = (s) => (s.mode === 'soiree' ? s.joueurs.filter((j) => !j.bot && !vivantes(s, j.id).length) : []);
+export const fantomes = (s) => (s.mode === 'soiree' ? s.joueurs.filter((j) => !j.bot && !j.absent && !vivantes(s, j.id).length) : []);
 export function hanter(s, jid, cid) { if (s.duel.hante || !fantomes(s).some((j) => j.id === jid)) return false; s.duel.hante = { par: jid, cid, manche: s.duel.manche }; return true; }
 export const hantee = (s, cid) => s.duel.hante?.cid === cid && s.duel.hante.manche === s.duel.manche;
 /** Avantage hors vote : une technique jouée, ou l'adversaire hanté. */
@@ -243,6 +243,13 @@ export function voler(s, jid) {
   if (s.mode === 'soiree') Object.assign(s.cartes[s.duel.ko.perdant], { proprio: jid, ko: false }); // entre potes, la carte volée change de camp tout de suite
 }
 
+/** En ligne, quelqu'un ne répond plus : ses cartes tombent et la partie continue. Renvoie true si le duel en cours s'arrête. */
+export function abandonner(s, jid) {
+  const j = joueur(s, jid), d = s.duel; if (j.absent || s.phase === 'fin' || !s.joueurs.some((x) => x !== j && vivantes(s, x.id).length)) return false; j.absent = true;
+  const concerne = d ? [s.cartes[d.a].proprio, s.cartes[d.b].proprio].includes(jid) : actif(s).id === jid;
+  for (const c of cartesDe(s, jid)) c.ko = true;
+  return concerne || s.joueurs.filter((x) => vivantes(s, x.id).length).length < 2;
+}
 export function finDuel(s) {
   s.duel = null;
   for (const j of s.joueurs) if (cartesDe(s, j.id).length && !vivantes(s, j.id).length && !s.sorties.includes(j.id)) s.sorties.push(j.id);

@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{base}/documents {
+    match /salons/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && code.matches('[A-Z]{5}')
+        && request.resource.data.hote == request.auth.uid;
+      allow update: if request.auth != null
+        && (resource.data.hote == request.auth.uid || request.auth.uid in resource.data.places)
+        && request.resource.data.hote == resource.data.hote;
+      allow delete: if request.auth != null && resource.data.hote == request.auth.uid;
+      match /{sorte}/{uid} {
+        allow read: if request.auth != null && sorte in ['joueurs', 'gestes'];
+        allow create, update: if request.auth != null && sorte in ['joueurs', 'gestes'] && request.auth.uid == uid;
+        allow delete: if request.auth != null && (request.auth.uid == uid
+          || get(/databases/$(base)/documents/salons/$(code)).data.hote == request.auth.uid);
+      }
+    }
+  }
+}

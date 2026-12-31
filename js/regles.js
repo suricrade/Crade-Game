@@ -6,6 +6,7 @@ export function ouvrirRegles(ecran) {
   const p = panneau(ecran, 'Comment on joue',
     el('ol.regles', {}, [
       ['Le duel', `Deux cartes s’affrontent. Tu choisis ta cible, l’attaqué choisit l’arme, puis c’est le perdant de chaque manche. Le perdant perd une vie. ${REGLAGES.combat.vies} vies chacune, ${REGLAGES.soiree.vies} en soirée et en partie courte.`],
+      ['En ligne', 'Chacun sur son téléphone. L’hôte crée un salon et envoie le code. Votes, coups et mini-jeux se font en secret, puis on compare.'],
       ['Le vote', 'Ceux qui ne se battent pas votent. Avant le vote, chacun peut jouer un coup. Égalité entre potes : barrage à la dégaine. Contre les bots, la stat affichée en blanc décide.'],
       ['Les techniques', 'Une par duel. +1 voix ou -1 voix adverse. Hors vote, elle te donne un avantage écrit dessus.'],
       ['Les pièces', 'Une par manche gagnée ou par vote pour le gagnant. Dépense-les en coups tordus : changer d’arme, acheter une voix, te recoudre. Celui qui attaque en premier part avec une pièce de plus.'],

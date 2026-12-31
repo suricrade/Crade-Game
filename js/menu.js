@@ -53,7 +53,7 @@ export function ecranMenu(e) {
     el('.noir', {},
       enPause && bouton('blanc.centre', 'Reprendre la partie', () => aller('arene'), mode),
       bouton('rouge.grand.phare', 'Soirée entre potes', () => aller('soiree'), 'De 2 à 6 joueurs, un seul téléphone'),
-      el('.deux', {}, bouton('gris.centre', 'Solo', () => aller('equipe'), 'Contre 3 bots'), bouton('gris.centre.inverse', 'La tour', () => aller('tour'), n >= TOUR.length ? 'Finie' : `Étage ${n + 1} sur ${TOUR.length}`)),
+      el('.deux.triple', {}, bouton('blanc.centre', 'En ligne', () => aller('ligne'), 'À distance'), bouton('gris.centre', 'Solo', () => aller('equipe'), 'Contre 3 bots'), bouton('gris.centre.inverse', 'La tour', () => aller('tour'), n >= TOUR.length ? 'Finie' : `Étage ${n + 1}`)),
       el('.tuiles', {},
         el('button.tuile', { type: 'button', onclick: () => aller('collection') }, el('.eventail', {}, eventail.map((c) => carte(c))), el('b', {}, 'Ma collection'), el('span', {}, mes.length ? `${mes.length} carte${mes.length > 1 ? 's' : ''}` : 'Crée ta première carte')),
         el('button.tuile', { type: 'button', onclick: () => ouvrirRegles(e) }, el('.signe', {}, '?'), el('b', {}, 'Comment on joue'), el('span', {}, 'Les règles')))));
