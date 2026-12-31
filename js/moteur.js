@@ -124,7 +124,7 @@ export function missionReussie(s, jid) { const j = joueur(s, jid); if (j.mission
 export function flash(s) {
   const l = s.joueurs.filter((j) => !j.bot), n = s.flashs = (s.flashs ?? 0) + 1, force = (j) => vivantes(s, j.id).length * 10 + j.stats.ko, tri = [...l].sort((x, y) => force(y) - force(x));
   if (n % 4 === 2 && s.prime == null && force(tri[0]) > force(tri[1])) { s.prime = tri[0].id; return { titre: 'Tête à prix', texte: `${tri[0].nom} se la pète trop. ${REGLAGES.prime} pièces pour qui met KO une de ses cartes.` }; }
-  if (n % 4 === 0) { l.forEach((j) => { j.pieces++; }); return { titre: 'La CAF est passée', texte: '1 pièce pour tout le monde. Dépensez-la mal.' }; }
+  if (n % 4 === 0) { l.forEach((j) => { j.pieces++; }); return { titre: 'La CAF est passée', texte: '1 pièce pour tout le monde. Ramassez-la à quatre pattes.' }; }
   const [texte, course] = COURSES[tirerContenu(s, 'course')]; return { titre: 'Tout le monde bouge !', texte, course };
 }
 /** Avantage de l'Invaincu : changer la question, une fois par duel. */

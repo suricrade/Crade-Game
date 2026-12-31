@@ -75,18 +75,18 @@ mytho|int|+|fort pour faire semblant de bosser
 survie|force|+|capable de manger ses potes pour survivre
 survie|force|+|capable de tuer un ours à mains nues
 survie|res|+|increvable
-survie|res|+|capable de tenir une semaine sans se plaindre
+survie|res|+|capable de digérer un sushi d’autoroute
 survie|int|+|capable de survivre à un repas de famille
 survie|surn|+|susceptible de revenir hanter ses potes
 chaud|force|+|susceptible de finir dans une partouze par erreur
-chaud|res|+|susceptible d’avoir déjà tout essayé
+chaud|res|+|susceptible d’être banni d’un hammam
 chaud|int|+|dangereux sur une appli de rencontre
 chaud|force|+|susceptible de se déshabiller après deux verres
 chaud|surn|+|capable d’exciter un mur
 chaud|int|-|susceptible d’envoyer un nude au mauvais contact
 ego|int|+|insupportable quand il a raison
 ego|force|+|amoureux de lui-même
-ego|int|+|persuadé d’être plus malin que tout le monde
+ego|int|+|capable de t’expliquer ton propre métier
 ego|surn|+|susceptible de se prendre pour Dieu
 ego|int|+|susceptible de devenir dictateur
 ego|res|-|mauvais perdant
@@ -94,7 +94,7 @@ fete|res|+|dangereux après trois verres
 fete|res|-|bourré avec une seule bière
 fete|force|+|susceptible de casser un truc en dansant
 fete|res|+|susceptible de finir la soirée dans un fossé
-fete|int|-|susceptible de se réveiller dans une autre ville
+fete|int|-|susceptible de se réveiller à Vierzon sans slip
 fete|surn|+|susceptible d’invoquer un démon en soirée
 bizarre|surn|+|chelou
 bizarre|surn|+|susceptible de parler aux morts
@@ -103,9 +103,9 @@ bizarre|int|+|susceptible d’avoir une cave secrète
 bizarre|surn|+|gênant dans un ascenseur
 bizarre|int|-|susceptible d’épouser un objet
 ego|force|+|susceptible de se battre pour une place de parking
-prison|int|-|susceptible de voler dans un supermarché et de se faire choper
+prison|int|-|susceptible de se faire choper avec un rôti dans le pantalon
 fragile|res|-|susceptible de s’évanouir pendant une prise de sang
-survie|int|+|capable de s’en sortir en racontant n’importe quoi
+survie|int|+|capable de vendre sa place sur le radeau
 beauf|int|-|susceptible de mettre du ketchup dans des pâtes au saumon
 beauf|force|+|susceptible de faire un barbecue en slip
 beauf|int|-|capable de klaxonner devant une école pour dire bonjour
@@ -158,7 +158,7 @@ fete|int|-|susceptible de pleurer sur du Patrick Sébastien
 fete|force|+|susceptible de lancer une chenille à un enterrement
 fete|int|-|susceptible d’appeler son ex à 4 h du matin
 fete|res|+|susceptible de proposer un after chez des inconnus
-fete|int|-|susceptible de perdre une seule chaussure
+fete|int|-|capable de border un cône de chantier
 fete|surn|+|susceptible de se réveiller avec une chèvre
 fete|res|-|susceptible de vomir dans son propre bonnet
 fete|int|-|susceptible de prendre le micro et de le garder
@@ -187,7 +187,7 @@ bizarre|surn|+|susceptible de regarder les gens dormir
 bizarre|int|-|susceptible d’appeler sa maîtresse maman, à 40 ans
 bizarre|surn|+|susceptible d’aboyer sur un chien et de gagner
 collant|int|-|susceptible de commenter « belle photo » sous un avis de décès
-collant|res|+|susceptible de rester trois heures de plus que tout le monde
+collant|res|+|capable de dire « bon, j’y vais » pendant trois heures
 traitre|int|+|susceptible de finir ton assiette quand tu vas pisser
 traitre|int|+|susceptible de te pousser pour échapper à un ours
 survie|force|+|susceptible de gagner une bagarre contre une oie

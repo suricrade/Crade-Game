@@ -640,3 +640,4 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 @media(max-height:700px){.annonce .suite{font-size:18px}.barrage{font-size:48px}}@media(max-height:600px){#arene[data-vue=roue] .sous-carte{display:none}}
 .scene.droite{transform:none;animation:none}.scene .annonce h1{font-size:min(calc(145vw/var(--n)),84px)}@media(max-height:700px){.scene .annonce h1{font-size:min(calc(130vw/var(--n)),60px)}}
 .annonce .suite{display:block;color:#fff}
+.entre .entree:not(.champion) .annonce .bulle.vecu{animation-delay:.55s}

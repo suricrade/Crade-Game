@@ -1,4 +1,5 @@
 // Menu : des duels s'enchaînent en direct. Toucher une carte la fait gagner et lance le duel suivant.
+import { intitule } from './textes.js';
 import { el, svg, bouton, visage } from './dom.js';
 import { aller } from './nav.js';
 import { collection, lireProfil, lirePartie, lireReglage } from './stockage.js';
@@ -28,7 +29,7 @@ export function ecranMenu(e) {
     const q = questions.pop(), a = piocher(), b = piocher();
     affiche.replaceChildren(
       el('.ring', {}, el('.rayons', {}), el('.foule.loin', {}), el('.foule', {}), [a, b].map((c, i) => el('.' + (i ? 'droite' : 'gauche'), {}, carte(c, { onclick: () => voter(i, true), 'aria-label': `Voter pour ${c.nom}` }))), el('span.contre', {}, 'contre')),
-      el('p.demande', {}, 'Qui est le plus ', el('b', {}, `${q.texte} ?`)), el('p.astuce', {}, 'Touche ton choix'));
+      el('p.demande', {}, intitule(q.texte)[0], el('b', {}, `${intitule(q.texte)[1]} ?`)), el('p.astuce', {}, 'Touche ton choix'));
     minuteur = setTimeout(() => voter(Math.random() < .5 ? 0 : 1), RYTHME);
   }
   function voter(i, moi) {

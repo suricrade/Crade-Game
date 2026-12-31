@@ -31,13 +31,13 @@ export const CLASSES = {
 /** Alter ego : l'autre version d'un pote. [suite du nom, stats, phrase d'entrée] */
 export const ALTERS = {
   bourre: ['bourré{e}', { int: 2, force: 5, res: 8, surn: 5 }, 'J’suis pas bourré{e}, c’est vous qui penchez.'],
-  rage: ['en rage', { int: 2, force: 9, res: 6, surn: 3 }, 'Qui a touché à mon assiette ?'],
-  lundi: ['du lundi matin', { int: 3, force: 3, res: 9, surn: 5 }, 'Me parlez pas. Me regardez pas.'],
+  rage: ['en rage', { int: 2, force: 9, res: 6, surn: 3 }, 'Qui a touché à mon assiette ? Dénoncez-vous !'],
+  lundi: ['du lundi matin', { int: 3, force: 3, res: 9, surn: 5 }, 'Chut. Faites tous « chut ». Plus fort.'],
   philo: ['à 3 h du mat’', { int: 9, force: 2, res: 4, surn: 5 }, 'Et si le kebab, c’était nous ?'],
-  possede: ['possédé{e}', { int: 4, force: 5, res: 2, surn: 9 }, 'Je sens une présence. C’est la raclette.'],
-  slip: ['en slip', { int: 3, force: 7, res: 7, surn: 3 }, 'J’ai rien à cacher. Enfin presque.'],
+  possede: ['possédé{e}', { int: 4, force: 5, res: 2, surn: 9 }, 'Donnez-vous la main. La raclette arrive.'],
+  slip: ['en slip', { int: 3, force: 7, res: 7, surn: 3 }, 'Fermez les yeux. Trop tard.'],
 };
-export const PHRASES = ['Je suis pas là pour trier des lentilles.', 'Appelez vos mamans.', 'J’ai pas dormi, j’ai pas mangé, j’ai la dalle.', 'Range tes dents, j’arrive.', 'On m’a dit qu’il y avait des chips.', 'C’est moi le boss final.', 'Je vais te plier comme une chaise de camping.', 'Ce soir, c’est toi le dessert.', 'J’ai prévenu ta famille.', 'Même mon ombre a peur.', 'Tu sens ça ? C’est ta défaite.', 'Je fais ça pour l’amour du sale.'];
+export const PHRASES = ['Je suis pas là pour trier des lentilles.', 'Appelez vos mamans.', 'J’ai pas dormi, j’ai pas mangé, j’ai la dalle.', 'Range tes dents, j’arrive.', 'On m’a dit qu’il y avait des chips.', 'J’ai mis un slip propre.', 'Je vais te plier comme une chaise de camping.', 'Ce soir, c’est toi le dessert.', 'J’ai prévenu ta famille.', 'Même mon ombre a peur.', 'Tu sens ça ? Non, c’est moi.', 'Je fais ça pour l’amour du sale.'];
 
 export const CHAOS = {
   inverse: ['Le monde à l’envers', 'Celui qui gagne le vote perd une vie. Cherchez pas.'],
@@ -68,26 +68,26 @@ export const COUPS = { mandale: ['Mandale', 'bas'], bas: ['Coup bas', 'garde'], 
 // situation | réponses
 export const EXCUSES = `
 Chopé à poil au rayon surgelés. L’excuse ?|J’avais chaud.|C’est mon enterrement de vie de garçon. Tout seul.|Je compare avec les saucisses.|On m’a dit « venez comme vous êtes ».|C’est vous qui êtes trop habillés.
-Un prout monstrueux dans l’ascenseur. L’excuse ?|C’est la ventilation.|J’ai marqué mon territoire.|C’était ça ou exploser.|Vous en voulez un autre ?|C’est du bio.
+Un prout monstrueux dans l’ascenseur. L’excuse ?|Quelqu’un descend ?|J’ai marqué mon territoire.|C’était ça ou exploser.|Vous en voulez un autre ?|C’est du bio.
 La police trouve un cochon dans ta voiture. L’excuse ?|C’est mon avocat.|Il conduit mieux que moi.|On s’aime, laissez-nous.|C’est un chien, il a juste un problème.|Je croyais que c’était mon cousin.
-Pris à renifler les chaussures des invités. L’excuse ?|Je suis sommelier.|Je cherchais la moins pire.|C’est culturel, chez moi.|Quelqu’un ici a marché dans du bonheur.|J’ai faim.
+Pris à renifler les chaussures des invités. L’excuse ?|Je suis sommelier.|Je cherchais la moins pire.|J’ai reconnu ton 43.|Quelqu’un ici a marché dans du bonheur.|J’ai faim.
 Ta belle-mère te trouve dans son lit. L’excuse ?|Je testais le matelas.|Il est encore tiède, merci.|C’est pas ce que vous espérez.|Je cherche mes clés. Depuis hier.|Poussez-vous, vous ronflez.
-Trois heures de retard au mariage. Le tien. L’excuse ?|J’hésitais.|Y avait une promo sur les merguez.|J’ai eu un caca compliqué.|On avait dit lequel, de samedi ?|Je suis là, c’est déjà énorme.
+Trois heures de retard au mariage. Le tien. L’excuse ?|J’hésitais.|Y avait une promo sur les merguez.|J’ai eu un caca compliqué.|On avait dit lequel, de samedi ?|J’étais déjà au buffet.
 Le gâteau d’anniversaire a disparu, t’as du chocolat partout. L’excuse ?|C’est pas du chocolat.|Je l’ai protégé des guêpes.|Le gosse avait qu’à se lever plus tôt.|Quel gâteau ?|J’ai goûté, il était empoisonné. De rien.
 Tu as liké une photo de 2014 de ton ex à 3 h du matin. L’excuse ?|Mon chat a pris le contrôle.|J’archive.|C’est mon pouce qui est amoureux.|J’étais bourré de bonnes intentions.|Je faisais un sondage.
 T’as vomi dans le sac à main de la cheffe. L’excuse ?|Je voulais personnaliser.|C’était le contenant le plus proche.|Vous aviez dit « lâchez-vous ».|C’est une métaphore de l’entreprise.|Il est mieux comme ça.
-On te retrouve endormi dans la niche du voisin. L’excuse ?|Le chien m’a invité.|Le loyer est imbattable.|C’est plus propre que chez moi.|Je fais une retraite spirituelle.|Ouaf.
+On te retrouve endormi dans la niche du voisin. L’excuse ?|Le chien m’a invité.|Le loyer est imbattable.|Lui, il dort dans mon lit.|Je fais une retraite spirituelle.|Ouaf.
 Ton téléphone sonne en plein enterrement : c’est la danse des canards. L’excuse ?|Il aurait adoré.|C’est pour l’ambiance, on se fait chier.|C’est le mort qui appelle.|Debout tout le monde !|C’était ça ou du zouk.
 Tu t’es fait tatouer « Je taime » sur le front. L’excuse ?|L’apostrophe était en supplément.|C’est du vieux français.|C’est pour quelqu’un qui sait pas lire non plus.|On voit que ça avec une frange ?|J’étais au camping.
 Le dentiste trouve un poil dans tes dents. L’excuse ?|C’est de la barbe à papa.|C’est un souvenir.|J’ai un chat très affectueux.|Laissez-le, il est de la famille.|Vous voulez vraiment savoir ?
-T’as bouché les toilettes de tes beaux-parents. L’excuse ?|C’était comme ça en arrivant.|Faut baptiser la maison.|J’ai laissé un peu de moi.|C’est votre blanquette, pas moi.|Appelez un prêtre.
+T’as bouché les toilettes de tes beaux-parents. L’excuse ?|Vous comptiez y retourner ?|Faut baptiser la maison.|J’ai laissé un peu de moi.|C’est votre blanquette, pas moi.|Appelez un prêtre.
 Tu te présentes au boulot en peignoir. L’excuse ?|Le télétravail m’a changé.|C’est vendredi quelque part.|J’ai rien dessous, donc on va faire court.|C’est un kimono.|Je démissionne avec classe.
 La douane trouve 40 camemberts dans ta valise. L’excuse ?|Usage personnel.|C’est mon parfum.|Je pars six jours, j’ai prévu large.|C’est pas à moi, je le tiens pour un ami.|Vous voulez goûter ou vous voulez parler ?
 T’as fini torse nu sur la table du mariage. L’excuse ?|On m’a dit « fais comme chez toi ».|La chemise était en location.|C’est le DJ, il me parle.|Quelqu’un devait le faire.|Regardez mes tétons, pas mes erreurs.
 Le prof te surprend à copier sur le cancre. L’excuse ?|Je voulais voir la concurrence.|C’est de la solidarité.|On est nuls, mais à deux.|Je corrigeais.|Il écrit gros.
 On te trouve en train de lécher la vitre d’un kebab fermé. L’excuse ?|Il m’a manqué.|Je goûte avant d’acheter.|C’est une grève de la faim, à l’envers.|Appelez le patron, c’est une urgence.|On s’était dit minuit.
 Tu as envoyé la photo de tes fesses au groupe familial. L’excuse ?|Mamie avait demandé des nouvelles.|C’est un lever de lune.|Filtre raté.|Devinez à qui elles ressemblent ?|Joyeuses fêtes.
-Ton chien porte tes sous-vêtements. L’excuse ?|Ils lui vont mieux.|Il a froid aux couilles.|On partage tout.|Il part en week-end.|C’est lui qui a commencé.
+Ton chien porte tes sous-vêtements. L’excuse ?|Ils lui vont mieux.|Il a froid aux couilles.|C’est son tour.|Il part en week-end.|C’est lui qui a commencé.
 T’es resté coincé dans un manège pour enfants. L’excuse ?|J’avais encore des tickets.|L’hélico, c’est mon rêve.|C’est le gosse qui a triché.|Je paye mes impôts, je tourne.|Envoyez du beurre.
 `.trim().split('\n').map((l) => { const [t, ...r] = l.split('|'); return { t, r }; });
 
@@ -111,8 +111,8 @@ Festival, trois jours, une seule toilette. Qui tient ?|{G} : une constipation de
 Un fantôme hante la maison. Qui le fait fuir ?|{G} : a juste enlevé ses chaussettes. {P} : a pissé dans les rideaux.
 Enlevés par des extraterrestres. Qui revient ?|{G} : de retour pour mauvaise odeur. {P} : le voyage continue. En profondeur.
 Un combat contre cent canards. Qui gagne ?|{G} : en a fait du magret pour douze. {P} : vit dans la mare, sous leurs ordres.
-Coincés au péage sans un rond. Qui passe ?|{G} : a payé en charme. {P} : y travaille maintenant.
-La fin du monde dans dix minutes. Qui en profite le mieux ?|{G} : trois bières et un tour de magie. {P} : sur messagerie avec la banque.
+Coincés au péage sans un rond. Qui passe ?|{G} : a suivi un corbillard. {P} : y travaille.
+La fin du monde dans dix minutes. Qui en profite le mieux ?|{G} : résilie enfin la salle de sport. {P} : sur messagerie avec la banque.
 Un karaoké devant la mafia. Qui repart vivant ?|{G} : a fait chialer le parrain. {P} : a massacré Céline, et inversement.
 Une chèvre a avalé les clés. Qui les récupère ?|{G} : bras jusqu’au coude, aucun regret. {P} : vit maintenant chez la chèvre.
 `.trim().split('\n').map((l) => { const [t, f] = l.split('|'); return { t, f }; });
@@ -170,28 +170,28 @@ f|Avalé, un chewing-gum reste sept ans dans le ventre.|Faux. Il ressort en quel
 export const DEFIS = `Le premier qui rit a perdu. Trente secondes, les yeux dans les yeux.
 Le meilleur cri de cochon.
 Imitez un joueur de la soirée. Le plus ressemblant gagne.
-Tenez sur un pied, les yeux fermés. Le premier qui tombe perd.
+Duel de flamants roses au ralenti. La plus belle mort gagne.
 Draguez la chaise la plus proche. Le plus convaincant gagne.
-La plus belle danse sans musique. Quinze secondes.
+Dansez comme tonton à 2 h du mat’. Sans musique.
 Votre meilleure tête de quelqu’un qui a une grosse envie.
 Racontez votre pire honte. La pire gagne.
 La grimace la plus moche. Trois, deux, un.
-Bras de fer. Tout le monde regarde.
+Bras de fer en pleurant d’amour.
 Imitez un bébé qui découvre le citron.
 Vendez votre chaussette au groupe. Le meilleur vendeur gagne.
 Le compliment le plus gênant à la personne en face.
 Chantez « Joyeux anniversaire » comme si c’était une menace.
 Le rire le plus con.
 Mimez votre dernier passage aux toilettes. Sans détails.
-Le plus de pompes en vingt secondes.
+Accouchez d’un meuble suédois.
 Imitez le prout parfait. À la bouche, hein.
-Inventez un slogan pour l’autre joueur.
-Faites deviner un film en mimant. Le premier trouvé gagne.
+Vendez l’autre joueur comme un frigo.
+Mimez un tigre coincé dans un pull trop petit.
 Parlez comme un GPS en colère pendant quinze secondes.
 Le meilleur slow avec un objet de la pièce.
 Votre pire phrase d’accroche. La plus nulle gagne.
 Défilez comme un mannequin qui a mal au ventre.
-Le premier qui cligne des yeux a perdu.
+Engueulez-vous en langue des dauphins.
 Expliquez votre métier comme si c’était illégal.`.split('\n');
 
 export const DESSINS = `Un caniche en colère
@@ -211,14 +211,14 @@ Le slip de Napoléon
 Un accident de trottinette
 Une licorne au chômage
 Tonton à la plage
-Un hamster haltérophile
+Le voisin au judas
 La gastro
 Un canard mafieux
 L’amour, avec un kebab
 Un bébé très moche
-Une vache dans l’espace
-La gueule de bois
-Shrek en vacances
+Un ex en Playmobil
+Un jambon jaloux
+Un œuf en prison
 Un poil dans la soupe`.split('\n');
 export const PATATES = `Des trucs qu’on trouve dans un slip
 Des mots pour dire « pipi »
@@ -238,11 +238,11 @@ Des choses qu’on cache à sa mère
 Des trucs qu’on trouve sous un canapé
 Des chansons de fin de mariage
 Des mots pour dire « seins »
-Des choses qui collent
+Des surnoms de zizi
 Des métiers qu’on ne fait pas nu
-Des trucs qui se mangent avec les doigts
+Des trucs à ne pas dire sous la couette
 Des phrases de drague pourries
-Des marques de bière
+Des trucs de radin
 Des bruits du corps
 Des trucs trop petits
 Des choses interdites dans un avion
@@ -253,12 +253,12 @@ Le plus gros rot. Ou son imitation.
 Hurle le nom d’un fromage.
 Fais la chèvre. En colère.
 Le cri de Tarzan, version gastro.
-Annonce un but à la 90e minute.
+Annonce la raclette, façon but.
 Engueule ton chien imaginaire.
-Fais l’ambulance.
+Fais l’âne déçu.
 Ton meilleur orgasme de théâtre. Faut que ça porte.
 Appelle ton pote à l’autre bout du camping.
-Chante une note. La plus haute.
+Fais la bouilloire trahie.
 Le démarrage d’une vieille mobylette.
 Imite un coq qui a mal dormi.
 Crie « À TABLE ! » comme mamie.`.split('\n');
@@ -271,12 +271,12 @@ Place le mot « brouette » dans une phrase, l’air de rien.
 Obtiens un câlin.
 Fais bâiller quelqu’un.
 Fais chanter quelqu’un, même trois mots.
-Échange ta place avec quelqu’un.
+Fais saluer le frigo à un pote.
 Fais rire quelqu’un sans dire un mot.
 Appelle quelqu’un par un mauvais prénom trois fois sans te faire griller.
 Fais lever deux personnes en même temps.
 Récupère un objet qui n’est pas à toi et garde-le jusqu’à la fin.
-Fais parler quelqu’un de son ex.
+Fais imiter un phoque à un pote.
 Lance un applaudissement général.
 Fais dire « j’ai chaud » ou « j’ai froid » à quelqu’un.
 Convaincs quelqu’un de sentir ton verre.
@@ -285,21 +285,21 @@ Fais répéter la même phrase trois fois à quelqu’un.
 Fais avouer un truc gênant à quelqu’un.
 Fais regarder le plafond à trois personnes.
 Glisse « comme disait mon proctologue » dans la conversation.
-Fais goûter un mélange bizarre mais mangeable à quelqu’un.`.split('\n');
+Fais admirer une chips à quelqu’un, comme au Louvre.`.split('\n');
 /** Flash info : défi éclair pour toute la table. [consigne, pièces] */
 export const COURSES = [
-  ['Le dernier à toucher du bois perd 1 pièce.', -1], ['Le premier à ramener une fourchette gagne 2 pièces.', 2], ['Le dernier, un doigt sur le nez, perd 1 pièce.', -1],
-  ['Le premier à enlever une chaussette gagne 2 pièces.', 2], ['Le dernier debout perd 1 pièce.', -1], ['Le premier qui montre un truc rouge gagne 2 pièces.', 2],
+  ['Le dernier à bercer un objet perd 1 pièce.', -1], ['Le premier à ramener une fourchette gagne 2 pièces.', 2], ['Le dernier, un doigt sur le nez, perd 1 pièce.', -1],
+  ['Le premier à enlever une chaussette gagne 2 pièces.', 2], ['Le dernier à faire le mort perd 1 pièce.', -1], ['Le premier à consoler un meuble gagne 2 pièces.', 2],
   ['Le dernier à faire la poule perd 1 pièce.', -1], ['Le premier qui fait rire quelqu’un gagne 2 pièces.', 2], ['Le dernier à lever les deux pieds du sol perd 1 pièce.', -1],
-  ['Le premier à trouver une pièce de monnaie en gagne 2 ici.', 2],
+  ['Le premier à sauter comme un toast gagne 2 pièces.', 2],
 ];
 
 export const GAGES = {
   gentil: `Parle avec un accent jusqu’à la prochaine partie.
-Fais un compliment sincère à chaque joueur.
+Fais l’éloge funèbre de ta chaussette.
 Imite une poule pendant vingt secondes.
 Tu es serveur : une tournée d’eau pour tout le monde.
-Raconte une blague. Si personne ne rit, une deuxième.
+Présente la météo de ton slip, avec les gestes.
 Chante le refrain choisi par le groupe.
 Fais dix squats en criant « merci chef ».
 Garde un objet en équilibre sur la tête pendant deux minutes.

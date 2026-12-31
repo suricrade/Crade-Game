@@ -4,7 +4,7 @@ import { el, svg, bouton, panneau, visage } from './dom.js';
 import { aller, remplacer, retour } from './nav.js';
 import { carteParId, garderCarte, garderCarrieres, lirePartie, ecrirePartie, lireReglage, garderReglage } from './stockage.js';
 import { carte, technique, STATS } from './cartes.js';
-import { accord, nomTitre, dialogue, CADRES, EFFETS } from './textes.js';
+import { accord, nomTitre, dialogue, CADRES, EFFETS, intitule, VANNES, DERNIERS_MOTS } from './textes.js';
 import { ouvrirRegles } from './regles.js';
 import { persoParId } from './personnages.js';
 import { EPREUVES, EXCUSES, SURVIES, CHAOS, COUPS, GAGES, POUVOIRS, TOUR, ICONES, PHRASES, MISSIONS } from './epreuves.js';
@@ -188,7 +188,7 @@ const annonce = () => { const d = s.duel; if (d.info) return d.info; if (d.manch
 function enonce() {
   const q = M.question(s), t = type();
   return el('.enonce', {}, el('small', {}, el('b.etiquette', {}, EPREUVES[t].nom), ' ', s.duel.res ? `Manche ${s.duel.manche}` : annonce(), s.duel.chaos && el('button.etiquette.rouge', { type: 'button', onclick: () => { const p = panneau(ecran, CHAOS[s.duel.chaos][0], el('p', {}, CHAOS[s.duel.chaos][1]), bouton('gris.centre', 'Compris', () => p.fermer())); } }, CHAOS[s.duel.chaos][0], ' ?')),
-    t === 'plus' ? el('p', {}, 'Qui est le plus ', el('b', {}, `${q.texte} ?`)) : el('p', {}, el('b', {}, t === 'mytho' ? EPREUVES.mytho.regle : t === 'patate' ? `La bombe : ${q.texte[0].toLowerCase()}${q.texte.slice(1)}` : t === 'dessin' ? `À dessiner : ${q.texte[0].toLowerCase()}${q.texte.slice(1)}` : q.texte)));
+    t === 'plus' ? el('p', {}, intitule(q.texte)[0], el('b', {}, `${intitule(q.texte)[1]} ?`)) : el('p', {}, el('b', {}, t === 'mytho' ? EPREUVES.mytho.regle : t === 'patate' ? `La bombe : ${q.texte[0].toLowerCase()}${q.texte.slice(1)}` : t === 'dessin' ? `À dessiner : ${q.texte[0].toLowerCase()}${q.texte.slice(1)}` : q.texte)));
 }
 
 /* ---------- Scènes ---------- */
@@ -204,19 +204,29 @@ const portrait = (c) => el('.star' + (c.alter ? '.alter.alter-' + c.alter : ''),
 function champion() { const c = s.cartes[scene.carte], j = M.joueur(s, s.gagnant); return potes() ? { ...c, nom: j.nom, photo: j.photo ?? (c.nom.startsWith(j.nom) ? c.photo : null), alter: null, phrase: Object.values(s.cartes).find((x) => x.nom === j.nom)?.phrase ?? c.phrase } : c; }
 /** Dès la deuxième entrée, le présentateur raconte ce que la carte a vécu. */
 function vecu(c) {
-  const v = c.victimes, j = nomDe(c.proprio), n = c.entrees;
-  if (c.origine && c.origine !== c.proprio) return `Carte volée à ${nomDe(c.origine)}. Sans regrets.`;
-  if (v?.length > 1) return `${v.length} KO ce soir. Quelqu’un appelle la police ?`;
-  if (v?.length) return `KO sur ${v[0]}, et toujours faim.`;
-  if (M.vivantes(s, c.proprio).length === 1) return `Dernière carte de ${j === 'Toi' ? 'ton équipe' : j}. Priez.`;
-  return ['Toujours debout. On ne sait pas comment.', 'Encore là, malgré les plaintes du public.', 'Le retour que personne n’a demandé.'][n % 3];
+  const v = c.victimes, J = M.joueur(s, c.proprio), j = nomDe(c.proprio), n = c.entrees, vole = c.origine && c.origine !== c.proprio, moi = j === 'Toi';
+  const l = [ // tout ce qui est vrai, du plus savoureux au plus banal ; on avance d'une vanne à chaque entrée
+    vole && v?.includes(j) && `A mis KO ${j}. Embauche immédiate.`,
+    vole && `Volée à ${nomDe(c.origine)}, qui le vit mal.`,
+    vole && v?.length && `${v.length} KO. ${nomDe(c.origine)} regarde ailleurs.`,
+    M.vivantes(s, c.proprio).length === 1 && `Dernière carte de ${moi ? 'ton équipe' : j}. Priez.`,
+    v?.length > 1 ? `${v.length} KO ce soir. Les familles sont prévenues.` : v?.length && `A mangé ${v[0]}. Reprend du pain.`,
+    !moi && !J.bot && J.stats.pertes >= 5 && `${j} a perdu ${J.stats.pertes} vies. Un chat aurait arrêté.`,
+    potes() && s.joueurs.length > 2 && !J.stats.flair && s.duels >= 4 && `${j} : zéro bon vote. Ne lui demandez pas la route.`,
+    J.missions >= 2 && `${j} a réussi ${J.missions} missions. Repensez à ce câlin.`,
+    !moi && !J.bot && J.pieces === 0 && `${j} a 0 pièce. Même le public refuse de prêter.`,
+    n >= 3 && !v?.length && `${n}e entrée, zéro KO. C’est de la figuration.`,
+    n >= 4 && `${n}e entrée. À ce stade, c’est un CDI.`,
+  ].filter(Boolean);
+  if (l.length < 2) l.push('Toujours debout. L’enquête continue.', 'Encore là, comme l’odeur du canapé.', 'Le retour que personne n’a demandé.');
+  return l[(n - 2) % l.length];
 }
 /** L'entrée de star : lumière, tête, nom, phrase. */
 function vueEntree() {
   const fin = scene.type === 'champion', c = fin ? champion() : s.cartes[scene.carte], b = !fin && scene.carte === s.duel.b, nom = !fin && c.base ? c.base : c.nom, p = c.palmares, deja = !fin && c.entrees > 1;
   const fiche = [surnom(c).join(', '), p.ko ? `${p.ko} KO` : deja || fin ? '' : 'Première sortie', Object.entries(c.stats).sort((x, y) => y[1] - x[1])[0]].flatMap((x) => (Array.isArray(x) ? `${STATS[x[0]].split(' ')[0]} ${x[1]}` : x || []));
   return el('button.scene.entree' + (b ? '.droite' : '') + (fin ? '.champion' : ''), { type: 'button', onclick: passer }, el('.rayons', {}), el('.vitesse', {}), foule(), portrait(c), el('.projo.un', {}), el('.projo.deux', {}),
-    el('.annonce', {}, el('small', {}, fin ? (potes() ? 'Champion de la soirée' : 'Le grand gagnant') : `${b ? 'Et en face' : 'Dans le coin rouge'}${toi(c.proprio) ? '' : c.nom.startsWith(nomDe(c.proprio)) ? '' : `, pour ${nomDe(c.proprio)}`}`), el('h1', { style: { '--n': taille(nom) } }, nom), !fin && c.suite && el('b.suite', {}, c.suite), el('.palma', {}, fiche.map((x) => el('span', {}, x))), el('p.bulle', {}, deja ? vecu(c) : `« ${phraseDe(c)} »`)));
+    el('.annonce', {}, el('small', {}, fin ? (potes() ? 'Champion de la soirée' : 'Le grand gagnant') : `${b ? 'Et en face' : 'Dans le coin rouge'}${toi(c.proprio) ? '' : c.nom.startsWith(nomDe(c.proprio)) ? '' : `, pour ${nomDe(c.proprio)}`}`), el('h1', { style: { '--n': taille(nom) } }, nom), !fin && c.suite && el('b.suite', {}, c.suite), el('.palma', {}, fiche.map((x) => el('span', {}, x))), el('p.bulle' + (deja ? '.vecu' : ''), {}, deja ? vecu(c) : `« ${phraseDe(c)} »`)));
 }
 /** Largeur d'un nom coupé en deux lignes au plus : le mot le plus long, ou la moitié du tout. */
 const taille = (nom) => Math.max(5, Math.ceil([...nom].length / 2) + 1, ...nom.split(' ').map((m) => [...m].length));
@@ -381,7 +391,7 @@ function vueResultat() {
   if (t === 'survie') bas.append(el('p.fin-survie', {}, SURVIES[d.ep.i].f.replace('{G}', V.nom).replace('{P}', s.cartes[A].nom)));
   if (r.note) bas.append(el('p.consigne', {}, r.note));
   const pourquoi = { banger: 'Égalité : un Banger l’emporte toujours. ', stat: `Égalité : ${STATS[q.stat].toLowerCase()} ${V.stats[q.stat]} contre ${s.cartes[A].stats[q.stat]}, ${q.sens > 0 ? 'le plus haut' : 'le plus bas'} gagne. `, barrage: 'Égalité au vote, barrage. ', defenseur: 'Égalité parfaite : l’attaqué garde l’avantage. ' }[r.raison] ?? '';
-  const perte = d.ko ? accord(P, 'n’a', 'n’ont') + ' plus de vie.' : `${accord(P, 'perd', 'perdent')} ${r.degats} vie${r.degats > 1 ? 's' : ''}.`;
+  const perte = d.ko ? accord(P, 'n’a', 'n’ont') + ' plus de vie.' : `${accord(P, 'perd', 'perdent')} ${r.degats} vie${r.degats > 1 ? 's' : ''}. ${VANNES[(s.vannes ??= 0) % VANNES.length]}`;
   bas.append(el('p.verdict', {}, pourquoi, r.inverse && 'Monde à l’envers ! ', el('b', {}, r.ressuscite ? `${P.nom} ${accord(P, 'revient', 'reviennent')} d’entre les morts !` : `${P.nom} ${perte}`)));
   const malins = r.malins.map((j) => M.joueur(s, j)).filter((j) => !j.bot);
   if (d.hante?.reussi && d.hante.manche === d.manche) bas.append(el('p.consigne', {}, `Hanté comme il faut : +1 pièce pour ${M.joueur(s, d.hante.par).nom}.`));
@@ -392,7 +402,7 @@ function vueResultat() {
   if (fait) bas.append(el('.fait', {}, el('b', {}, r.fait ? '' : 'Le savais-tu ? '), fait));
   const montre = (c) => (t === 'baston' ? COUPS[d.ep.choix[c]][0] : null);
   return [bandeau(), enonce(), piste(duellistes().map((c) => coin(c, { montre: montre(c) }))), t === 'excuse' && el('.noir.reste-excuse', {}, el('.bulles', {}, duellistes().map((c) => el('p.bulle' + (c === r.vainqueur ? '' : '.perdue'), {}, texteExcuse(d.ep.choix[c]))))), bas,
-    el('.pied', {}, bouton('rouge.grand', d.ko ? 'KO !' : 'Manche suivante', () => { M.suivant(s); peindre(); }))];
+    el('.pied', {}, bouton('rouge.grand', d.ko ? 'KO !' : 'Manche suivante', () => { s.vannes = (s.vannes ?? 0) + 1; M.suivant(s); peindre(); }))];
 }
 
 /* ---------- KO ---------- */
@@ -403,12 +413,14 @@ const ECLATS = ['0 0,55% 0,38% 34%,0 28%', '55% 0,100% 0,100% 38%,38% 34%', '0 2
 function vueKo() {
   const d = s.duel, { gagnant, perdant } = d.ko, G = s.cartes[gagnant], P = s.cartes[perdant], j = M.joueur(s, G.proprio), aHumain = !j.bot, appris = d.appris && s.techs.find((x) => x.id === d.appris);
   const elimine = !potes() && !M.vivantes(s, 'moi').length, peutApprendre = aHumain && M.apprenables(s).length > 0, peutVoler = aHumain && M.peutVoler(s, j.id);
+  const sorti = M.joueur(s, d.sortant ??= P.proprio), aGage = potes() && s.gage !== 'non' && !s.gageFait && !s.sorties.length && !M.vivantes(s, sorti.id).length && s.joueurs.filter((x) => M.vivantes(s, x.id).length).length > 1;
   return [bandeau(), el('.piste.ko', {}, el('.rayons', {}), foule(), el('.porte', {}, ECLATS.map((f, i) => el('.eclat.e' + i, { style: { clipPath: `polygon(${f})` } }, carte(P))), el('span.tampon', {}, 'KO'))), el('.noir', {},
     el('h2.centre-texte', {}, `${G.nom} ${accord(G, 'met', 'mettent')} KO ${P.nom}`),
     appris && el('p.consigne', {}, `${G.nom} ${accord(G, 'apprend', 'apprennent')} « ${appris.nom} ».`),
-    potes() && (peutApprendre || peutVoler) && el('p.consigne', {}, `${j.nom}, c’est ton moment.`),
-    peutApprendre && bouton('blanc', 'Apprendre une technique', ouvrirTechniques),
-    peutVoler && bouton('blanc.inverse', 'Voler la carte', () => confirmerVol(j), '1 par partie'),
+    aGage && [el('p.consigne', {}, `${sorti.nom} sort en premier. Le gage, c’est maintenant.`), bouton('rouge.centre', `Le gage de ${sorti.nom}`, () => { s.gageFait = sorti.id; tirerGage(sorti); })],
+    potes() && el('p.consigne', {}, `${nomDe(sorti.id)}, tes derniers mots, à voix haute : `, el('b', {}, `« ${DERNIERS_MOTS[(s.duels - 1) % DERNIERS_MOTS.length]} »`)),
+    peutApprendre && bouton('blanc', 'Apprendre une technique', ouvrirTechniques, potes() && j.nom),
+    peutVoler && bouton('blanc.inverse', 'Voler la carte', () => confirmerVol(j), potes() ? `${j.nom}, une fois par partie` : '1 par partie'),
     d.vole && el('p.consigne', {}, potes() ? `${P.nom} ${accord(P, 'change', 'changent')} de camp et ${accord(P, 'revient', 'reviennent')} en jeu.` : `${P.nom} ${accord(P, 'rejoint', 'rejoignent')} ta collection.`),
     nouvelles(d.nouv), elimine && s.mode === 'solo' && el('p.consigne', {}, 'Tu n’as plus de cartes, mais tu votes encore.')),
   el('.pied', {}, bouton((peutApprendre ? 'gris' : 'rouge') + '.grand', 'Continuer', () => { finDuel(); peindre(); }, peutApprendre && 'Sans rien apprendre'), elimine && s.mode === 'solo' && s.joueurs.filter((x) => M.vivantes(s, x.id).length).length > 1 && bouton('gris.centre', 'Aller direct à la fin', simuler))];
@@ -461,10 +473,10 @@ function palmares() {
 }
 function tirerGage(j) {
   const l = M.melanger(GAGES[s.gage]); let n = 0; son('prout');
-  const texte = el('p.gage', {}, l[0]), p = panneau(ecran, `Gage pour ${j.nom}`, texte, bouton('gris.centre', 'Un autre', () => { texte.replaceWith(Object.assign(texte, { textContent: l[++n % l.length] })); son('prout'); }), bouton('rouge.centre', 'C’est fait', () => p.fermer()));
+  const texte = el('p.gage', {}, l[0]), p = panneau(ecran, `Gage pour ${j.nom}`, texte, bouton('gris.centre', 'Un autre', () => { texte.replaceWith(Object.assign(texte, { textContent: l[++n % l.length] })); son('prout'); }), bouton('rouge.centre', 'C’est noté', () => { p.fermer(); if (s.phase === 'ko') setTimeout(repeindre, 60); }));
 }
 function vueFin() {
-  const j = M.joueur(s, s.gagnant), gagne = toi(j.id), heros = M.vivantes(s, j.id), n = `${heros.length} carte${heros.length > 1 ? 's' : ''} debout`, tour = s.mode === 'tour', naze = potes() && s.gage !== 'non' && M.joueur(s, s.sorties.find((id) => id !== s.gagnant));
+  const j = M.joueur(s, s.gagnant), gagne = toi(j.id), heros = M.vivantes(s, j.id), n = `${heros.length} carte${heros.length > 1 ? 's' : ''} debout`, tour = s.mode === 'tour', naze = potes() && s.gage !== 'non' && !s.gageFait && M.joueur(s, s.sorties.find((id) => id !== s.gagnant));
   const quitter = (ou) => { s = null; ecrirePartie(null); ou === 'menu' ? aller('menu') : remplacer(ou); };
   const titre = potes() ? `${j.nom} gagne` : tour ? (gagne ? (s.etage === TOUR.length - 1 ? 'Légende !' : 'Étage passé') : 'Tu tombes') : gagne ? 'Tu as gagné' : 'Tu as perdu';
   const texte = tour ? (gagne ? (s.etage === TOUR.length - 1 ? 'La tour est à toi. Respect.' : `Étage ${s.etage + 2} : ${persoParId[TOUR[s.etage + 1][0]].nom} t’attend.`) : (lireReglage('tour', 0) >= TOUR.length ? 'La tour reste à toi, mais ça pique.' : `Retour à l’étage ${s.etage >= 5 ? 6 : 1}.`)) : potes() ? `Avec ${n}.` : gagne ? `Il te reste ${n}.` : `${j.nom} gagne avec ${n}.`;

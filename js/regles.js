@@ -13,7 +13,7 @@ export function ouvrirRegles(ecran) {
       ['Duel chaos', 'Pour 2 pièces, l’attaqué peut faire partir une règle en vrille.'],
       ['Mission secrète', 'En soirée, touche ta tête en haut de l’écran. Réussis ta mission en douce : 2 pièces, une fois par duel au maximum.'],
       ['Les fantômes', 'Éliminé ? Tu votes, tu hantes une carte par duel, et pour 6 pièces tu reviens une fois.'],
-      ['La victoire', 'Le dernier avec une carte debout gagne. Le premier éliminé prend un gage.'],
+      ['La victoire', 'Le dernier avec une carte debout gagne. Le premier éliminé prend un gage, tout de suite.'],
       ...Object.values(EPREUVES).map((e) => [e.nom, e.regle]),
       ['Les cadres', Object.keys(CADRES).filter((c) => c !== 'normal').map((c) => `${CADRES[c]} : ${EFFETS_CADRES[c][0].toLowerCase()}${EFFETS_CADRES[c].slice(1)}`).join(' ')],
     ].map(([t, x]) => el('li', {}, el('b', {}, t), x))), bouton('rouge.centre', 'Compris', () => p.fermer()));

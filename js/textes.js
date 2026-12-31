@@ -30,19 +30,25 @@ function reputation(c) {
   const t = c.titres.find((x) => x.id === 'tombeur') ?? c.titres[0];
   if (t?.id === 'tombeur') return `${nomTitre(c, 'tombeur')}. Demande à ${t.victime}.`;
   if (t) return `${nomTitre(c, t.id)}. ${c.palmares.ko} KO au compteur. Au suivant.`;
-  return `${c.palmares.victoires} victoires, et ça se voit.`;
+  return `${c.palmares.victoires} victoires. Une honnête.`;
 }
 /** Dialogue avant un duel attendu : { titre, lignes: [{ carte, texte }] }, ou null pour un duel banal. */
 export function dialogue(a, b) {
   const deja = a.rencontres[cle(b)];
   if (deja) {
     const [g, p] = deja === 'gagne' ? [a, b] : [b, a];
-    return { titre: 'La revanche', lignes: [{ carte: g.id, texte: hasard(['Encore toi ?', 'T’en as pas eu assez ?', 'On s’est pas déjà croisés, toi par terre ?']) }, { carte: p.id, texte: hasard(['Cette fois, je vise les genoux.', 'La dernière fois, j’avais le soleil dans les yeux.', 'J’ai pas dormi depuis. À cause de toi.']) }] };
+    return { titre: 'La revanche', lignes: [{ carte: g.id, texte: hasard(['Encore toi ?', 'Ça a bien cicatrisé ?', 'On s’est pas déjà croisés, toi par terre ?']) }, { carte: p.id, texte: hasard(['Cette fois, je vise les genoux.', 'La dernière fois, j’avais le soleil dans les yeux.', 'J’ai pas dormi depuis. À cause de toi.']) }] };
   }
   const nouveau = [a, b].find((c) => !duels(c)), autre = nouveau === a ? b : a;
-  if (nouveau && legende(autre)) return { titre: 'Un petit nouveau contre une légende', lignes: [{ carte: autre.id, texte: reputation(autre) }, { carte: nouveau.id, texte: hasard(['C’est mon premier jour. On m’a dit que ce serait sympa.', 'Jamais entendu parler.', 'Quelqu’un peut appeler ma mère ?']) }] };
+  if (nouveau && legende(autre)) return { titre: 'Un petit nouveau contre une légende', lignes: [{ carte: autre.id, texte: reputation(autre) }, { carte: nouveau.id, texte: hasard(['C’est mon premier jour. On m’a dit que ce serait sympa.', 'Légende de quoi ?', 'Quelqu’un peut appeler ma mère ?']) }] };
   if (gros(a) && gros(b)) return { titre: 'Le duel que tout le monde attendait', lignes: [{ carte: a.id, texte: reputation(a) }, { carte: b.id, texte: reputation(b) }] };
   const pourri = [a, b].find((c) => c.cadre === 'pourri'), face = pourri === a ? b : a;
-  if (pourri && legende(face)) return { titre: 'Ça va être un massacre', lignes: [{ carte: face.id, texte: reputation(face) }, { carte: pourri.id, texte: hasard(['Je connais le chemin de la sortie.', 'On peut faire vite ?', 'J’ai déjà touché le fond. J’y ai un appart.']) }] };
+  if (pourri && legende(face)) return { titre: 'Ça va être un massacre', lignes: [{ carte: face.id, texte: reputation(face) }, { carte: pourri.id, texte: hasard(['Je connais le chemin de la sortie.', 'J’ai une lessive.', 'J’ai déjà touché le fond. J’y ai un appart.']) }] };
   return null;
 }
+/** « Qui est le plus susceptible de… » lasse vite : [début, suite] plus directs. */
+export const intitule = (t) => { const m = t.match(/^susceptibles? d(?:e |’)(.*)$/); return m ? ['Qui pourrait ', m[1]] : /^capables? d/.test(t) ? ['Qui est ', t] : ['Qui est le plus ', t]; };
+/** Ce que dit l'écran quand une carte perd une vie, chacune son tour. */
+export const VANNES = ['Et un peu d’estime.', 'Sa mère est au courant.', 'Le public voulait pire.', 'On garde la photo.', 'Ça va se savoir.', 'Le canapé a tout vu.', 'Personne n’est surpris.'];
+/** Après un KO, lus à voix haute par le perdant. */
+export const DERNIERS_MOTS = ['Effacez mon historique.', 'J’avais presque fini mes chips.', 'Dites à mon ex que j’ai gagné.', 'C’était pas un pet.', 'Je lègue mes dettes au voisin.', 'Débranchez la friteuse.', 'J’ai toujours détesté cette nappe.', 'Qui a voté contre moi ? Je note.'];
